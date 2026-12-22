@@ -1,0 +1,149 @@
+{
+ "params": 9545,
+ "chosen_seed": 0,
+ "runs": [
+  {
+   "seed": 0,
+   "val_auc": 0.9945,
+   "thr": 1.335,
+   "test_ncedc": {
+    "auc": 0.998,
+    "recall": 0.946,
+    "false_alarm": 0.0085
+   },
+   "test_109c": {
+    "auc": 0.9982,
+    "recall": 0.9485,
+    "false_alarm": 0.0095
+   },
+   "false_alarm_by_kind": {
+    "move": 0.0,
+    "still": 0.041,
+    "knock": 0.006,
+    "rumble": 0.029
+   }
+  },
+  {
+   "seed": 1,
+   "val_auc": 0.9926,
+   "thr": 1.902,
+   "test_ncedc": {
+    "auc": 0.997,
+    "recall": 0.8975,
+    "false_alarm": 0.0075
+   },
+   "test_109c": {
+    "auc": 0.9978,
+    "recall": 0.922,
+    "false_alarm": 0.0055
+   },
+   "false_alarm_by_kind": {
+    "move": 0.0,
+    "still": 0.028,
+    "knock": 0.0045,
+    "rumble": 0.021
+   }
+  },
+  {
+   "seed": 2,
+   "val_auc": 0.9928,
+   "thr": 1.515,
+   "test_ncedc": {
+    "auc": 0.9972,
+    "recall": 0.9375,
+    "false_alarm": 0.0135
+   },
+   "test_109c": {
+    "auc": 0.9977,
+    "recall": 0.948,
+    "false_alarm": 0.0105
+   },
+   "false_alarm_by_kind": {
+    "move": 0.0,
+    "still": 0.0435,
+    "knock": 0.007,
+    "rumble": 0.0295
+   }
+  }
+ ],
+ "baselines": {
+  "test_ncedc": {
+   "three_features": {
+    "auc": 0.7815,
+    "recall": 0.0005,
+    "false_alarm": 0.0135
+   },
+   "sta_lta": {
+    "auc": 0.6499,
+    "recall": 0.0,
+    "false_alarm": 0.003
+   }
+  },
+  "test_109c": {
+   "three_features": {
+    "auc": 0.5059,
+    "recall": 0.0,
+    "false_alarm": 0.011
+   },
+   "sta_lta": {
+    "auc": 0.54,
+    "recall": 0.0005,
+    "false_alarm": 0.011
+   }
+  }
+ },
+ "recall_vs_seconds": {
+  "0.6": [
+   0.899,
+   0.917
+  ],
+  "0.8": [
+   0.925,
+   0.932
+  ],
+  "1": [
+   0.914,
+   0.959
+  ],
+  "1.25": [
+   0.913,
+   0.973
+  ],
+  "1.5": [
+   0.925,
+   0.977
+  ],
+  "2": [
+   0.957,
+   0.977
+  ],
+  "2.5": [
+   0.928,
+   0.962
+  ]
+ },
+ "recall_slow_shaking": {
+  "12": [
+   0.913,
+   0.963
+  ],
+  "8": [
+   0.943,
+   0.965
+  ],
+  "6": [
+   0.917,
+   0.961
+  ],
+  "4": [
+   0.864,
+   0.936
+  ],
+  "3": [
+   0.767,
+   0.884
+  ]
+ },
+ "false_alarm_slowed_walking": 0.0,
+ "threshold_rule": "1% false alarms on validation"
+}

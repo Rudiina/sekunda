@@ -1,0 +1,24 @@
+{
+ "test_ncedc": {
+  "recordings": 46,
+  "detected": 0.957,
+  "median_seconds_after_P": 1.08
+ },
+ "test_109c": {
+  "recordings": 100,
+  "detected": 1,
+  "median_seconds_after_P": 1.06
+ },
+ "moving": {
+  "hours": 0.52,
+  "energy_triggers": 197,
+  "false_quakes": 0,
+  "per_hour": 0
+ },
+ "table": {
+  "hours": 6,
+  "energy_triggers": 0,
+  "false_quakes": 0,
+  "per_hour": 0
+ }
+}

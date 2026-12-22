@@ -1,0 +1,4 @@
+data/
+node_modules/
+*.o
+firmware/sekunda/config.h

@@ -1,0 +1,171 @@
+{
+ "Balkans": {
+  "M5-6.5": {
+   "detected": 0.9533333333333334,
+   "seconds": {
+    "median": 6.89,
+    "p90": 9.33
+   },
+   "location_km": {
+    "median": 0.98,
+    "p90": 2.17
+   },
+   "magnitude_error": {
+    "median": 0.32,
+    "p90": 0.76,
+    "bias": 0.3
+   },
+   "people_MMI6": {
+    "alerted": 1,
+    "before_shaking": 0.542,
+    "3s": 0.081,
+    "10s": 0
+   },
+   "alerted_but_barely_felt": 0.031
+  },
+  "M6.5-7.8": {
+   "detected": 1,
+   "seconds": {
+    "median": 7.12,
+    "p90": 9.15
+   },
+   "location_km": {
+    "median": 1.01,
+    "p90": 2.69
+   },
+   "magnitude_error": {
+    "median": 0.26,
+    "p90": 0.56,
+    "bias": 0.22
+   },
+   "people_MMI6": {
+    "alerted": 1,
+    "before_shaking": 0.914,
+    "3s": 0.819,
+    "10s": 0.555
+   },
+   "alerted_but_barely_felt": 0
+  }
+ },
+ "California": {
+  "M5-6.5": {
+   "detected": 0.6933333333333334,
+   "seconds": {
+    "median": 9.81,
+    "p90": 19.34
+   },
+   "location_km": {
+    "median": 2.41,
+    "p90": 16.48
+   },
+   "magnitude_error": {
+    "median": 0.41,
+    "p90": 0.8,
+    "bias": 0.4
+   },
+   "people_MMI6": {
+    "alerted": 1,
+    "before_shaking": 0.535,
+    "3s": 0.096,
+    "10s": 0
+   },
+   "alerted_but_barely_felt": 0.036
+  },
+  "M6.5-7.8": {
+   "detected": 0.96,
+   "seconds": {
+    "median": 12.03,
+    "p90": 30.49
+   },
+   "location_km": {
+    "median": 3.32,
+    "p90": 57.31
+   },
+   "magnitude_error": {
+    "median": 0.26,
+    "p90": 0.62,
+    "bias": 0.11
+   },
+   "people_MMI6": {
+    "alerted": 1,
+    "before_shaking": 0.919,
+    "3s": 0.809,
+    "10s": 0.434
+   },
+   "alerted_but_barely_felt": 0
+  }
+ },
+ "Utah": {
+  "M5-6.5": {
+   "detected": 0.9733333333333334,
+   "seconds": {
+    "median": 6.43,
+    "p90": 8.43
+   },
+   "location_km": {
+    "median": 2.07,
+    "p90": 21.88
+   },
+   "magnitude_error": {
+    "median": 0.24,
+    "p90": 0.54,
+    "bias": 0.06
+   },
+   "people_MMI6": {
+    "alerted": 1,
+    "before_shaking": 0.407,
+    "3s": 0.045,
+    "10s": 0
+   },
+   "alerted_but_barely_felt": 0.006
+  },
+  "M6.5-7.8": {
+   "detected": 1,
+   "seconds": {
+    "median": 6.5,
+    "p90": 9.18
+   },
+   "location_km": {
+    "median": 2.72,
+    "p90": 45.29
+   },
+   "magnitude_error": {
+    "median": 0.32,
+    "p90": 0.86,
+    "bias": 0.05
+   },
+   "people_MMI6": {
+    "alerted": 1,
+    "before_shaking": 0.844,
+    "3s": 0.599,
+    "10s": 0.23
+   },
+   "alerted_but_barely_felt": 0
+  }
+ },
+ "pilot_10_sensors_M6_1": {
+  "under the city": {
+   "detected": 0.94,
+   "median_warning_s": -1.43
+  },
+  "30 km away": {
+   "detected": 0.86,
+   "median_warning_s": 0.89
+  },
+  "60 km away": {
+   "detected": 0.48,
+   "median_warning_s": 4.41
+  }
+ },
+ "nuisance": {
+  "phones": 1301,
+  "days": 7,
+  "random_false_reports": 109183,
+  "false_alerts": 0,
+  "crowd": "0/200",
+  "thunder": "0/200",
+  "mass_notification": "3/200",
+  "explosion": "0/200"
+ },
+ "quakes_per_row": 150
+}

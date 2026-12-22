@@ -1,0 +1,76 @@
+// Sekunda server. Zero dependencies. Node 20+.
+// POST /v1/register {lat,lon} -> {id,token}   POST /v1/pick {id,token,t,peak}   GET /v1/stream (live events)
+// POST /v1/grow {id,token,max} (shaking got stronger)   POST /v1/beat {id,token,...health} (still here)   GET /v1/poll?id=&token=&v= (long poll: personal warning)
+// Operator, with the admin key in the x-admin header: GET /v1/admin   POST /v1/drill {lat,lon,mag}   POST /v1/remove {id}
+// GET /v1/status   GET /v1/alert.cap (Common Alerting Protocol XML for sirens and civil protection systems)
+// Demo rooms (several phones on one table): POST /v1/room/join {code?,host?}   POST /v1/room/pick   GET /v1/room/state?code=&v= (long poll)
+// It also serves the website from ../public, so one address is enough.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { Rooms } from './rooms.js'; import { Store } from './store.js';
+import http from 'node:http'; import crypto from 'node:crypto'; import { Associator } from '../engine/associator.js'; import { dist, mmi, tS } from '../engine/physics.js';
+const PUB = fileURLToPath(new URL('../public/', import.meta.url)), MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json' };
+const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
+export function createServer({ dir = null, now = () => Date.now() / 1000, perIp = 20, tick = 100 } = {}) {
+  const S = new Store(dir), A = new Associator({ offlineAfter: 180 }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = 1, drill = null, seenEv = null; const rooms = new Rooms(now);
+  for (const d of S.devices.values()) A.register(d.id, d.lat, d.lon, d.seen || 0);
+  const same = (a, b) => typeof a === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
+  const sign = id => crypto.createHmac('sha256', S.keys.secret).update(id).digest('hex').slice(0, 32), good = (id, t) => typeof id === 'string' && /^[0-9a-f]{32}$/.test(t || '') && S.devices.has(id) && same(t, sign(id));
+  const active = () => { const t = now(); if (drill && t - drill.t0 < 90) return drill; return A.event && t - A.event.t0 < 120 ? A.event : null; };
+  const pub = e => e && { lat: +e.lat.toFixed(3), lon: +e.lon.toFixed(3), depth: e.depth, magnitude: +e.mag.toFixed(1), origin: e.t0, declared: e.declared, places: e.cells, measured: e.measured || 0, drill: !!e.drill };
+  const personal = d => { const e = active(); if (!e) return { v: version, event: null }; const km = dist(e.lat, e.lon, d.lat, d.lon), I = Math.max(mmi(e.mag, km, e.depth), e.drill ? 0 : A.nearby(d.lat, d.lon)); return { v: version, event: { ...pub(e), id: e.declared, km: Math.round(km), intensity: +I.toFixed(1), seconds: +(e.t0 + tS(km, e.depth) - now()).toFixed(2), alert: I >= A.alertMMI } }; };
+  const publish = e => { version++; const m = `event: quake\ndata: ${JSON.stringify(pub(e))}\n\n`; for (const x of streams) x.write(m); for (const [f, d] of [...waits]) f(personal(d)); };
+  const check = e => { if (!e || (seenEv && seenEv.id === e.declared && (seenEv.updated === e.updated))) return; const fresh = seenEv?.id !== e.declared; seenEv = { id: e.declared, updated: e.updated }; if (fresh) S.events.push({}); S.events[S.events.length - 1] = { ...pub(e), delay: +(e.declared - e.t0).toFixed(1) }; S.save(); publish(e); };
+  const timer = tick ? setInterval(() => check(A.tick(now())), tick) : null; timer?.unref();
+  const online = () => { const t = now(); let n = 0; for (const d of S.devices.values()) if (t - d.seen < A.offlineAfter) n++; return n; };
+  const ipOf = q => { const a = q.socket.remoteAddress || ''; return /127\.0\.0\.1$|^::1$/.test(a) && q.headers['cf-connecting-ip'] || a; };           // behind the local tunnel, use the real address
+  const body = q => new Promise((ok, no) => { let s = ''; q.on('data', c => { s += c; if (s.length > 2048) { no(new Error('too large')); q.destroy(); } }); q.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { no(e); } }); q.on('error', no); });
+  const srv = http.createServer(async (q, r) => {
+    const out = (c, o, type = 'application/json') => { r.writeHead(c, { 'content-type': type, 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-admin' }); r.end(typeof o === 'string' ? o : JSON.stringify(o)); };
+    const url = q.url.split('?')[0];
+    try {
+      if (q.method === 'OPTIONS') return out(204, '');
+      if (q.method === 'POST' && url === '/v1/register') {
+        const b = await body(q), ip = ipOf(q); if (!num(b.lat, -90, 90) || !num(b.lon, -180, 180)) return out(400, { error: 'bad position' });
+        const n = (ips.get(ip) || 0) + 1; if (n > perIp || S.devices.size >= 50000) return out(429, { error: 'too many devices from this address' }); ips.set(ip, n);
+        const node = b.kind === 'node', k = node ? 1000 : 100, d = { id: crypto.randomUUID(), kind: node ? 'node' : 'phone', name: node && typeof b.name === 'string' ? b.name.slice(0, 40) : '', lat: Math.round(b.lat * k) / k, lon: Math.round(b.lon * k) / k, since: now(), seen: now() };   // phones: position kept to about 1 km, for privacy
+        S.devices.set(d.id, d); A.register(d.id, d.lat, d.lon, d.seen); S.save(); return out(200, { id: d.id, token: sign(d.id) });
+      }
+      if (q.method === 'POST' && /^\/v1\/(pick|grow|beat|leave)$/.test(url)) {
+        const b = await body(q), t = now(); if (!good(b.id, b.token)) return out(401, { error: 'unknown device' }); const d = S.devices.get(b.id); d.seen = t; A.beat(d.id, t);
+        if (url === '/v1/leave') { S.devices.delete(d.id); A.devices.delete(d.id); S.save(); return out(200, { ok: true }); }
+        if (url === '/v1/beat') { for (const k of ['noise', 'bad', 'up', 'rssi', 'trips']) if (typeof b[k] === 'number' && isFinite(b[k])) d[k] = b[k]; S.save(); return out(200, { ok: true, online: online() }); }
+        if (url === '/v1/grow') { if (!num(b.max, 1e-4, 4)) return out(400, { error: 'bad value' }); check(A.grow(d.id, b.max, t)); return out(200, { ok: true }); }
+        if (num(b.ago, 0, 15)) b.t = t - b.ago;              // devices send 'seconds ago', so their clocks do not matter
+        if (!num(b.peak, 1e-4, 4) || !num(b.t, t - 15, t + 1)) return out(400, { error: 'bad pick' });
+        if (t - (d.pick ?? -1e9) < 2) return out(429, { error: 'too fast' }); d.pick = t; d.reports = (d.reports || 0) + 1; picks++; check(A.heard({ id: d.id, t: b.t, peak: b.peak }, t)); return out(200, { ok: true });
+      }
+      if (url === '/v1/poll') {                              // answers at once when something changed, otherwise holds for up to 20 s; doubles as the 'still here' signal
+        const p = new URL(q.url, 'http://x').searchParams, d = S.devices.get(p.get('id')); if (!good(p.get('id'), p.get('token'))) return out(401, { error: 'unknown device' }); d.seen = now(); A.beat(d.id, d.seen);
+        if (+p.get('v') !== version) return out(200, { ...personal(d), online: online() }); const f = o => { clearTimeout(k); waits.delete(f); out(200, { ...o, online: online() }); }, k = setTimeout(() => f(personal(d)), 20000); waits.set(f, d); r.on('close', () => { clearTimeout(k); waits.delete(f); }); return;
+      }
+      if (/^\/v1\/(admin|drill|remove)$/.test(url)) {
+        if (!same(q.headers['x-admin'], S.keys.admin)) return out(401, { error: 'wrong admin key' }); const t = now();
+        if (url === '/v1/admin') return out(200, { now: t, up: t - born, picks, online: online(), offlineAfter: A.offlineAfter, event: pub(active()), rejected: A.rejected, events: S.events.slice(-30).reverse(), devices: [...S.devices.values()].map(({ id, kind, name, lat, lon, seen, since, pick, reports, noise, bad, rssi, trips, up }) => ({ id, kind, name, lat, lon, ago: t - seen, since, pickAgo: pick ? t - pick : null, reports: reports || 0, noise, bad, rssi, trips, up })) });
+        const b = await body(q); if (url === '/v1/remove') { const had = S.devices.delete(b.id); A.devices.delete(b.id); S.save(); return out(had ? 200 : 404, { ok: had }); }
+        if (!num(b.lat, -90, 90) || !num(b.lon, -180, 180) || !num(b.mag, 4, 9)) return out(400, { error: 'bad drill' }); drill = { lat: b.lat, lon: b.lon, mag: b.mag, depth: 10, t0: t - 4, declared: t, updated: t, cells: 0, drill: true }; publish(drill); return out(200, { ok: true });
+      }
+      if (q.method === 'POST' && url === '/v1/room/join') { const b = await body(q), o = rooms.join(b.code, !!b.host); return out(o ? 200 : 404, o || { error: 'no such room' }); }
+      if (q.method === 'POST' && url === '/v1/room/pick') { const b = await body(q); return rooms.pick(b) ? out(200, { ok: true }) : out(400, { error: 'bad pick' }); }
+      if (url === '/v1/room/state') { const p = new URL(q.url, 'http://x').searchParams, w = rooms.wait(p.get('code'), +p.get('v') || 0, p.get('id'), o => out(o ? 200 : 404, o || { error: 'no such room' })); r.on('close', w); return; }
+      if (url === '/v1/stream') { r.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }); r.write(': listening\n\n'); streams.add(r); q.on('close', () => streams.delete(r)); return; }
+      if (url === '/v1/status') return out(200, { devices: S.devices.size, online: online(), picks, listeners: streams.size, event: pub(active()) });
+      if (url === '/v1/alert.cap') { const e = pub(active()); if (!e) return out(404, { error: 'no active event' }); const iso = s => new Date(s * 1000).toISOString().slice(0, 19) + '-00:00';
+        return out(200, `<?xml version="1.0" encoding="UTF-8"?>\n<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>sekunda-${Math.round(e.declared * 1000)}</identifier><sender>sekunda</sender><sent>${iso(e.declared)}</sent><status>${e.drill ? 'Exercise' : 'Test'}</status><msgType>Alert</msgType><scope>Public</scope><info><category>Geo</category><event>Earthquake</event><responseType>Shelter</responseType><urgency>Immediate</urgency><severity>${e.magnitude >= 6 ? 'Severe' : 'Moderate'}</severity><certainty>Likely</certainty><headline>Earthquake M${e.magnitude}: drop, cover, hold on</headline><area><areaDesc>Predicted shaking area</areaDesc><circle>${e.lat},${e.lon} ${Math.round(10 ** (.45 * e.magnitude - .9))}</circle></area></info></alert>`, 'application/cap+xml'); }
+      if (q.method === 'GET' && !url.startsWith('/v1/')) {
+        const f = path.join(PUB, url === '/' ? 'index.html' : path.normalize(decodeURIComponent(url))), type = MIME[path.extname(f).slice(1)];
+        if (type && f.startsWith(PUB) && fs.existsSync(f)) { r.writeHead(200, { 'content-type': type }); return fs.createReadStream(f).pipe(r); }
+      }
+      out(404, { error: 'not found' });
+    } catch { if (!r.headersSent) out(400, { error: 'bad request' }); }
+  });
+  srv.engine = A; srv.rooms = rooms; srv.store = S; srv.adminKey = S.keys.admin; srv.on('close', () => { rooms.stop(); clearInterval(timer); S.flush(); }); return srv;
+}
+if (process.argv[1]?.endsWith('server.js')) {
+  const p = +process.env.PORT || 8080, srv = createServer({ dir: process.env.SEKUNDA_DATA || fileURLToPath(new URL('../data/', import.meta.url)) });
+  srv.listen(p, () => console.log(`Sekunda is running.\n  Website         http://localhost:${p}\n  Operator page   http://localhost:${p}/ops.html#${srv.adminKey}   (keep this link private)\nPhones need https. In a second terminal: npx cloudflared tunnel --url http://localhost:${p}`));
+  for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { srv.store.flush(); process.exit(0); });
+}
