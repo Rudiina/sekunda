@@ -20,6 +20,8 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
   const publish = e => { version++; const m = `event: quake\ndata: ${JSON.stringify(pub(e))}\n\n`; for (const x of streams) x.write(m); for (const [f, d] of [...waits]) f(personal(d)); };
   const check = e => { if (!e || (seenEv && seenEv.id === e.declared && (seenEv.updated === e.updated))) return; const fresh = seenEv?.id !== e.declared; seenEv = { id: e.declared, updated: e.updated }; if (fresh) S.events.push({}); S.events[S.events.length - 1] = { ...pub(e), delay: +(e.declared - e.t0).toFixed(1) }; S.save(); publish(e); };
   const timer = tick ? setInterval(() => check(A.tick(now())), tick) : null; timer?.unref();
+  // small networks see the new count at once; big ones wait for the next poll so one join does not wake everybody
+  const recount = () => { if (waits.size < 50) for (const [f, d] of [...waits]) f(personal(d)); };
   const online = () => { const t = now(); let n = 0; for (const d of S.devices.values()) if (t - d.seen < A.offlineAfter) n++; return n; };
   let day = 0; const newDay = () => { const d = Math.floor(now() / 86400); if (d !== day) { day = d; ips.clear(); } };
   const ipOf = q => { if (ipHeader && q.headers[ipHeader]) return String(q.headers[ipHeader]).slice(0, 64);   // set only behind a proxy that overwrites this header
@@ -34,11 +36,11 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
         const b = await body(q), ip = ipOf(q); if (!num(b.lat, -90, 90) || !num(b.lon, -180, 180)) return out(400, { error: 'bad position' });
         newDay(); const n = (ips.get(ip) || 0) + 1; if (n > perIp || S.devices.size >= 50000) return out(429, { error: 'too many devices from this address' }); ips.set(ip, n);
         const node = b.kind === 'node', k = node ? 1000 : 100, d = { id: crypto.randomUUID(), kind: node ? 'node' : 'phone', name: node && typeof b.name === 'string' ? b.name.slice(0, 40) : '', lat: Math.round(b.lat * k) / k, lon: Math.round(b.lon * k) / k, since: now(), seen: now() };   // phones: position kept to about 1 km, for privacy
-        S.devices.set(d.id, d); A.register(d.id, d.lat, d.lon, d.seen); S.save(); return out(200, { id: d.id, token: sign(d.id) });
+        S.devices.set(d.id, d); A.register(d.id, d.lat, d.lon, d.seen); S.save(); recount(); return out(200, { id: d.id, token: sign(d.id) });
       }
       if (q.method === 'POST' && /^\/v1\/(pick|grow|beat|leave)$/.test(url)) {
         const b = await body(q), t = now(); if (!good(b.id, b.token)) return out(401, { error: 'unknown device' }); const d = S.devices.get(b.id); d.seen = t; A.beat(d.id, t);
-        if (url === '/v1/leave') { S.devices.delete(d.id); A.devices.delete(d.id); S.save(); return out(200, { ok: true }); }
+        if (url === '/v1/leave') { S.devices.delete(d.id); A.devices.delete(d.id); S.save(); recount(); return out(200, { ok: true }); }
         if (url === '/v1/beat') { for (const k of ['noise', 'bad', 'up', 'rssi', 'trips']) if (typeof b[k] === 'number' && isFinite(b[k])) d[k] = b[k]; S.save(); return out(200, { ok: true, online: online() }); }
         if (url === '/v1/grow') { if (!num(b.max, 1e-4, 4)) return out(400, { error: 'bad value' }); check(A.grow(d.id, b.max, t)); return out(200, { ok: true }); }
         if (num(b.ago, 0, 15)) b.t = t - b.ago;              // devices send 'seconds ago', so their clocks do not matter
