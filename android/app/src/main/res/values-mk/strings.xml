@@ -1,0 +1,32 @@
+<resources>
+  <string name="intro">Нека телефонот работи ноќва</string>
+  <string name="lead">Остави го да се полни на маса. Слуша со исклучен екран и те предупредува кога мрежата ќе потврди земјотрес.</string>
+  <string name="server">Адреса на серверот</string>
+  <string name="city">Твојот град</string>
+  <string name="start">Почни со слушање</string>
+  <string name="stop">Запри и напушти ја мрежата</string>
+  <string name="privacy">Се праќа само позицијата на градот, никогаш точното место. Податоците за движење остануваат на телефонот. Ова е истражувачки прототип, не официјална служба.</string>
+  <string name="bad_server">Внеси адреса што почнува со https://</string>
+  <string name="bad_city">Избери град од листата</string>
+  <string name="s_listening">Слуша</string>
+  <string name="s_settling">Се смирува. Не го движи.</string>
+  <string name="s_plug">Приклучи го полначот за да слуша</string>
+  <string name="s_sensor">Овој телефон нема сензор за движење. Сепак ќе добиваш предупредувања.</string>
+  <string name="s_offline">Нема врска. Повторен обид.</string>
+  <string name="s_reported">Тресењето е пријавено</string>
+  <string name="online">%1$d уреди на линија</string>
+  <string name="unplugged">Без полнач, телефонот може да заспие и да пропушти предупредување.</string>
+  <string name="fix_full">Дозволи предупредувања на заклучен екран</string>
+  <string name="fix_note">Известувањата се исклучени. Вклучи ги за да добиваш предупредувања.</string>
+  <string name="ch_run">Слушање</string>
+  <string name="ch_alert">Предупредувања за земјотреси</string>
+  <string name="ch_weak">Слаби земјотреси во близина</string>
+  <string name="drop">Клекни, покриј се и држи се</string>
+  <string name="weak">Земјотрес во близина</string>
+  <string name="weak_t">Тука се очекува слабо или никакво тресење</string>
+  <string name="secs">Секунди до тресењето</string>
+  <string name="now">Тресењето можеби веќе стигна</string>
+  <string name="info">Магнитуда околу %1$s, %2$d km оддалеченост</string>
+  <string name="drill">ВЕЖБА. Ова не е вистински земјотрес.</string>
+  <string name="close">Затвори</string>
+</resources>

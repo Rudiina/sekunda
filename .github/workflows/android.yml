@@ -1,0 +1,63 @@
+# Builds the Android app, tests it on a virtual phone against the real server, then updates the download.
+name: Android app
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'server/**', 'engine/**', 'Dockerfile', 'test/android*', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+env:
+  SEKUNDA_ADMIN: only-for-this-test-run
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.10.2
+      - name: Detector gives the same answers as the web version
+        run: python3 android/make_assets.py && git diff --exit-code android && node test/android-parity.mjs
+      - name: Build
+        working-directory: android
+        run: gradle --no-daemon -q assembleDebug assembleRelease lintDebug
+      - name: Start the server the way it runs online
+        run: docker build -q -t sekunda . && docker run -d --name sekunda -p 8080:8080 -e SEKUNDA_ADMIN sekunda && sleep 2 && curl -sf localhost:8080/v1/status
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test on a virtual phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          target: google_apis
+          disable-animations: true
+          script: node test/android-e2e.mjs android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Keep the screenshots
+        if: always()
+        run: |
+          git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          ls shots && mkdir /tmp/s && cp shots/* /tmp/s && git switch -q --orphan ci-screenshots && cp /tmp/s/* . && git add -f *.png log.txt && git commit -qm "Screenshots from the last test" && git push -qf origin ci-screenshots
+          git switch -q -f "${GITHUB_REF_NAME}"
+      - name: Update the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Sekunda-test.apk
+          gh release view app >/dev/null 2>&1 || gh release create app --prerelease --title "Sekunda for Android (test version)" --notes "Test build, checked automatically on a virtual phone. Not an official warning service. It needs the address of a running Sekunda server. Android will warn that the app is not from the Play Store. To update, uninstall the old version first."
+          gh release upload app Sekunda-test.apk --clobber

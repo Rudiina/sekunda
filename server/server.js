@@ -9,8 +9,8 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import http from 'node:http'; import crypto from 'node:crypto'; import { Associator } from '../engine/associator.js'; import { dist, mmi, tS } from '../engine/physics.js';
 const PUB = fileURLToPath(new URL('../public/', import.meta.url)), MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json' };
 const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
-export function createServer({ dir = null, now = () => Date.now() / 1000, perIp = 20, tick = 100 } = {}) {
-  const S = new Store(dir), A = new Associator({ offlineAfter: 180 }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = 1, drill = null, seenEv = null; const rooms = new Rooms(now);
+export function createServer({ dir = null, now = () => Date.now() / 1000, perIp = 20, tick = 100, keys = null, ipHeader = null } = {}) {
+  const S = new Store(dir, keys), A = new Associator({ offlineAfter: 180 }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = 1, drill = null, seenEv = null; const rooms = new Rooms(now);
   for (const d of S.devices.values()) A.register(d.id, d.lat, d.lon, d.seen || 0);
   const same = (a, b) => typeof a === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
   const sign = id => crypto.createHmac('sha256', S.keys.secret).update(id).digest('hex').slice(0, 32), good = (id, t) => typeof id === 'string' && /^[0-9a-f]{32}$/.test(t || '') && S.devices.has(id) && same(t, sign(id));
@@ -21,7 +21,9 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
   const check = e => { if (!e || (seenEv && seenEv.id === e.declared && (seenEv.updated === e.updated))) return; const fresh = seenEv?.id !== e.declared; seenEv = { id: e.declared, updated: e.updated }; if (fresh) S.events.push({}); S.events[S.events.length - 1] = { ...pub(e), delay: +(e.declared - e.t0).toFixed(1) }; S.save(); publish(e); };
   const timer = tick ? setInterval(() => check(A.tick(now())), tick) : null; timer?.unref();
   const online = () => { const t = now(); let n = 0; for (const d of S.devices.values()) if (t - d.seen < A.offlineAfter) n++; return n; };
-  const ipOf = q => { const a = q.socket.remoteAddress || ''; return /127\.0\.0\.1$|^::1$/.test(a) && q.headers['cf-connecting-ip'] || a; };           // behind the local tunnel, use the real address
+  let day = 0; const newDay = () => { const d = Math.floor(now() / 86400); if (d !== day) { day = d; ips.clear(); } };
+  const ipOf = q => { if (ipHeader && q.headers[ipHeader]) return String(q.headers[ipHeader]).slice(0, 64);   // set only behind a proxy that overwrites this header
+    const a = q.socket.remoteAddress || ''; return /127\.0\.0\.1$|^::1$/.test(a) && q.headers['cf-connecting-ip'] || a; };           // behind the local tunnel, use the real address
   const body = q => new Promise((ok, no) => { let s = ''; q.on('data', c => { s += c; if (s.length > 2048) { no(new Error('too large')); q.destroy(); } }); q.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { no(e); } }); q.on('error', no); });
   const srv = http.createServer(async (q, r) => {
     const out = (c, o, type = 'application/json') => { r.writeHead(c, { 'content-type': type, 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-admin' }); r.end(typeof o === 'string' ? o : JSON.stringify(o)); };
@@ -30,7 +32,7 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
       if (q.method === 'OPTIONS') return out(204, '');
       if (q.method === 'POST' && url === '/v1/register') {
         const b = await body(q), ip = ipOf(q); if (!num(b.lat, -90, 90) || !num(b.lon, -180, 180)) return out(400, { error: 'bad position' });
-        const n = (ips.get(ip) || 0) + 1; if (n > perIp || S.devices.size >= 50000) return out(429, { error: 'too many devices from this address' }); ips.set(ip, n);
+        newDay(); const n = (ips.get(ip) || 0) + 1; if (n > perIp || S.devices.size >= 50000) return out(429, { error: 'too many devices from this address' }); ips.set(ip, n);
         const node = b.kind === 'node', k = node ? 1000 : 100, d = { id: crypto.randomUUID(), kind: node ? 'node' : 'phone', name: node && typeof b.name === 'string' ? b.name.slice(0, 40) : '', lat: Math.round(b.lat * k) / k, lon: Math.round(b.lon * k) / k, since: now(), seen: now() };   // phones: position kept to about 1 km, for privacy
         S.devices.set(d.id, d); A.register(d.id, d.lat, d.lon, d.seen); S.save(); return out(200, { id: d.id, token: sign(d.id) });
       }
@@ -70,7 +72,7 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
   srv.engine = A; srv.rooms = rooms; srv.store = S; srv.adminKey = S.keys.admin; srv.on('close', () => { rooms.stop(); clearInterval(timer); S.flush(); }); return srv;
 }
 if (process.argv[1]?.endsWith('server.js')) {
-  const p = +process.env.PORT || 8080, srv = createServer({ dir: process.env.SEKUNDA_DATA || fileURLToPath(new URL('../data/', import.meta.url)) });
-  srv.listen(p, () => console.log(`Sekunda is running.\n  Website         http://localhost:${p}\n  Operator page   http://localhost:${p}/ops.html#${srv.adminKey}   (keep this link private)\nPhones need https. In a second terminal: npx cloudflared tunnel --url http://localhost:${p}`));
+  const p = +process.env.PORT || 8080, srv = createServer({ dir: process.env.SEKUNDA_DATA || fileURLToPath(new URL('../data/', import.meta.url)), ipHeader: process.env.SEKUNDA_IP_HEADER?.toLowerCase(), keys: { secret: process.env.SEKUNDA_SECRET, admin: process.env.SEKUNDA_ADMIN } });
+  srv.listen(p, () => console.log(`Sekunda is running.\n  Website         http://localhost:${p}\n  Operator page   http://localhost:${p}/ops.html${process.env.SEKUNDA_ADMIN ? '   (admin key from your settings)' : '#' + srv.adminKey + '   (keep this link private)'}\nPhones need https. In a second terminal: npx cloudflared tunnel --url http://localhost:${p}`));
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { srv.store.flush(); process.exit(0); });
 }

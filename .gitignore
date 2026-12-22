@@ -2,3 +2,8 @@
 node_modules/
 *.o
 firmware/sekunda/config.h
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+shots/

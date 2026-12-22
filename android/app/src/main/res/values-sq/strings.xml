@@ -1,0 +1,32 @@
+<resources>
+  <string name="intro">Vëre telefonin në punë sonte</string>
+  <string name="lead">Lëre duke u karikuar mbi tavolinë. Dëgjon me ekran të fikur dhe të paralajmëron kur rrjeti konfirmon një tërmet.</string>
+  <string name="server">Adresa e serverit</string>
+  <string name="city">Qyteti yt</string>
+  <string name="start">Fillo dëgjimin</string>
+  <string name="stop">Ndalo dhe largohu nga rrjeti</string>
+  <string name="privacy">Dërgohet vetëm pozicioni i qytetit, kurrë vendi yt i saktë. Lëvizja e papërpunuar mbetet në telefon. Ky është prototip kërkimor, jo shërbim zyrtar.</string>
+  <string name="bad_server">Shkruaj një adresë që fillon me https://</string>
+  <string name="bad_city">Zgjidh një qytet nga lista</string>
+  <string name="s_listening">Duke dëgjuar</string>
+  <string name="s_settling">Po qetësohet. Mos e lëviz.</string>
+  <string name="s_plug">Vëre në karikues që të dëgjojë</string>
+  <string name="s_sensor">Ky telefon nuk ka sensor lëvizjeje. Paralajmërimet vijnë gjithsesi.</string>
+  <string name="s_offline">Pa lidhje. Po provohet përsëri.</string>
+  <string name="s_reported">Lëkundja u raportua</string>
+  <string name="online">%1$d pajisje në linjë</string>
+  <string name="unplugged">Pa karikues, telefoni mund të flejë dhe të humbë një paralajmërim.</string>
+  <string name="fix_full">Lejo paralajmërimet mbi ekranin e kyçur</string>
+  <string name="fix_note">Njoftimet janë të fikura. Ndizi që të marrësh paralajmërime.</string>
+  <string name="ch_run">Dëgjimi</string>
+  <string name="ch_alert">Paralajmërime për tërmete</string>
+  <string name="ch_weak">Tërmete të dobëta në afërsi</string>
+  <string name="drop">Ulu, mbulohu dhe mbahu</string>
+  <string name="weak">Tërmet në afërsi</string>
+  <string name="weak_t">Këtu pritet pak ose aspak lëkundje</string>
+  <string name="secs">Sekonda deri në lëkundje</string>
+  <string name="now">Lëkundja mund të ketë arritur</string>
+  <string name="info">Magnituda rreth %1$s, %2$d km larg</string>
+  <string name="drill">PROVË. Nuk është tërmet i vërtetë.</string>
+  <string name="close">Mbyll</string>
+</resources>

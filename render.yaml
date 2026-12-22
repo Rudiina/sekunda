@@ -1,0 +1,15 @@
+# One-click hosting on render.com. The free plan forgets joined devices when it restarts; phones then join again by themselves.
+services:
+  - type: web
+    name: sekunda
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /v1/status
+    envVars:
+      - key: SEKUNDA_SECRET
+        generateValue: true
+      - key: SEKUNDA_ADMIN
+        generateValue: true
+      - key: SEKUNDA_IP_HEADER
+        value: cf-connecting-ip
