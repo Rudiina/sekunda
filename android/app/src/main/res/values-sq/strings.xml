@@ -14,7 +14,7 @@
   <string name="s_sensor">Ky telefon nuk ka sensor lëvizjeje. Paralajmërimet vijnë gjithsesi.</string>
   <string name="s_offline">Pa lidhje. Po provohet përsëri.</string>
   <string name="s_reported">Lëkundja u raportua</string>
-  <string name="online">%1$d pajisje në linjë</string>
+  <string name="online">Pajisje në linjë: %1$d</string>
   <string name="unplugged">Pa karikues, telefoni mund të flejë dhe të humbë një paralajmërim.</string>
   <string name="fix_full">Lejo paralajmërimet mbi ekranin e kyçur</string>
   <string name="fix_note">Njoftimet janë të fikura. Ndizi që të marrësh paralajmërime.</string>

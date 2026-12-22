@@ -24,6 +24,16 @@ The second command prints a public address ending in `trycloudflare.com`. It cha
 
 Devices, events and keys are saved in `data/`. Never publish that folder. **Save recording** on the table demo gives a CSV that `node test/check_recording.mjs file.csv` can read.
 
+## The Android app
+**[Download the test version](https://github.com/Rudiina/sekunda/releases/download/app/Sekunda-test.apk)** (Android 8.1 or newer). It listens with the screen off while the phone charges, and shows warnings over the lock screen. It asks for a server address and a city, never for your location. To update, uninstall the old version first.
+
+Every change is built and tested on a virtual phone: a recorded earthquake is played into its motion sensor while the screen is off, then a drill must appear on the lock screen (`test/android-e2e.mjs`, screenshots in the `ci-screenshots` branch).
+
+## Keep it online all the time
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Rudiina/sekunda)
+
+`render.yaml` and `Dockerfile` hold the whole setup. Any host that runs Docker works. Settings: `SEKUNDA_ADMIN` (key for the operator page), `SEKUNDA_SECRET` (signs devices), `SEKUNDA_DATA` (folder to keep), `SEKUNDA_IP_HEADER` (only behind a proxy that sets it).
+
 ## Test it
 ```
 npm test          # 9 tests, needs a C compiler
@@ -37,6 +47,7 @@ npm run harsh     # the harsh simulation, about 5 minutes
 | `ml` | Training in PyTorch: `sh get_data.sh`, then `python3 train.py`. Results in `results.json` |
 | `server` | Devices, reports, personal warnings, drills, health, CAP alert standard. No dependencies |
 | `firmware` | C core and ESP32 sketch for a sensor with a relay |
+| `android` | The Android app in plain Java, no libraries |
 | `site`, `public` | Source of the site, and the finished build (`node site/build.mjs`) |
 | `test` | Tests and their results as JSON |
 
@@ -79,7 +90,7 @@ The first version of the network scored 40 to 92% in this simulation. The curren
 - One crust layer. The early P-wave is assumed to be 20% of the peak shaking. Both need local data.
 - Check the shaking formula coefficients in `engine/physics.js` against the original papers before publishing research with them.
 - The ESP32 board file has never run on hardware. Its detection core is tested, and the sketch compiles against stand-in libraries.
-- Browsers stop listening when the page closes. A background app is still to be built.
+- The Android app was tested on a virtual phone (Android 14), not yet on real ones. Phone makers that close background apps may stop it. Unplugged, a sleeping phone can miss a warning. There is no iPhone app; iPhones use the browser page, which stops listening when it closes.
 - The server is one process on one machine. A public service needs several, in different places.
 
 ## Why the United States

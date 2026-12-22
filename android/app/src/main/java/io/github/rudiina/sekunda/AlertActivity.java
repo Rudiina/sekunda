@@ -21,7 +21,7 @@ public class AlertActivity extends Activity {
   }
   private void tick() {
     if (isFinishing() || isDestroyed()) return; ListenService.Quake q = ListenService.quake; if (q == null) { finish(); return; }
-    double s = (q.arrives - SystemClock.elapsedRealtime()) / 1000.0; boolean soon = q.alert && s > 0; root.setBackgroundColor(getColor(q.alert ? R.color.signal : R.color.bg)); drill.setVisibility(q.drill ? TextView.VISIBLE : TextView.GONE); head.setText(q.alert ? R.string.drop : R.string.weak);
+    double s = (q.arrives - SystemClock.elapsedRealtime()) / 1000.0; boolean soon = q.alert && s > 0; int back = getColor(q.alert ? R.color.signal : R.color.bg); getWindow().getDecorView().setBackgroundColor(back); getWindow().setStatusBarColor(back); getWindow().setNavigationBarColor(back); root.setBackgroundColor(back); drill.setVisibility(q.drill ? TextView.VISIBLE : TextView.GONE); head.setText(q.alert ? R.string.drop : R.string.weak);
     count.setVisibility(soon ? TextView.VISIBLE : TextView.GONE); count.setText(String.valueOf((int) Math.ceil(s))); sub.setText(!q.alert ? R.string.weak_t : soon ? R.string.secs : R.string.now); info.setText(getString(R.string.info, String.format(Locale.US, "%.1f", q.magnitude), q.km)); root.postDelayed(this::tick, 100);
   }
 }

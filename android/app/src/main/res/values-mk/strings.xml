@@ -14,7 +14,7 @@
   <string name="s_sensor">Овој телефон нема сензор за движење. Сепак ќе добиваш предупредувања.</string>
   <string name="s_offline">Нема врска. Повторен обид.</string>
   <string name="s_reported">Тресењето е пријавено</string>
-  <string name="online">%1$d уреди на линија</string>
+  <string name="online">Уреди на линија: %1$d</string>
   <string name="unplugged">Без полнач, телефонот може да заспие и да пропушти предупредување.</string>
   <string name="fix_full">Дозволи предупредувања на заклучен екран</string>
   <string name="fix_note">Известувањата се исклучени. Вклучи ги за да добиваш предупредувања.</string>

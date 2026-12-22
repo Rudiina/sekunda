@@ -14,7 +14,7 @@
   <string name="s_sensor">This phone has no motion sensor. You still get warnings.</string>
   <string name="s_offline">No connection. Trying again.</string>
   <string name="s_reported">Shaking reported</string>
-  <string name="online">%1$d devices online</string>
+  <string name="online">Devices online: %1$d</string>
   <string name="unplugged">Unplugged, the phone may sleep and miss a warning.</string>
   <string name="fix_full">Allow warnings over the lock screen</string>
   <string name="fix_note">Notifications are off. Turn them on to get warnings.</string>

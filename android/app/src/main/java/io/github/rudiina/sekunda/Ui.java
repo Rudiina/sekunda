@@ -21,5 +21,5 @@ final class Ui {
   }
   static GradientDrawable box(Context c, int fill, int line) { GradientDrawable g = new GradientDrawable(); g.setCornerRadius(dp(c, 5)); g.setColor(fill); if (line != 0) g.setStroke(dp(c, 1), line); return g; }
   static LinearLayout.LayoutParams gap(Context c, float top) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.topMargin = dp(c, top); return p; }
-  static void insets(View v, int side) { v.setOnApplyWindowInsetsListener((w, i) -> { @SuppressWarnings("deprecation") int t = i.getSystemWindowInsetTop(), b = i.getSystemWindowInsetBottom(); w.setPadding(side, t + side, side, b + side); return i; }); }
+  static void insets(View v, int side) { v.setPadding(side, side, side, side); v.setOnApplyWindowInsetsListener((w, i) -> { @SuppressWarnings("deprecation") int t = i.getSystemWindowInsetTop(), b = i.getSystemWindowInsetBottom(); w.setPadding(side, t + side, side, b + side); return i; }); }
 }
