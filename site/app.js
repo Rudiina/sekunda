@@ -147,6 +147,6 @@ Promise.all(['cities','world','model','replays','states'].map(f=>fetch(`data/${f
  for(const f of topojson.feature(wd,wd.objects.countries).features){const g=f.geometry;if(!g)continue;for(const p0 of g.type==='Polygon'?[g.coordinates]:g.coordinates){const p=p0.map(r=>{let o=0;return r.map((q,i)=>{if(i){const j=q[0]-r[i-1][0];if(Math.abs(j)>180)o-=Math.sign(j)*360}return[q[0]+o,q[1]]})});const b=[1e3,1e3,-1e3,-1e3];for(const[q,s]of p[0]){b[0]=Math.min(b[0],q);b[1]=Math.min(b[1],s);b[2]=Math.max(b[2],q);b[3]=Math.max(b[3],s)}for(const s of[0,360,-360])if(b[2]+s>-180&&b[0]+s<180)land.push({r:s?p.map(r=>r.map(q=>[q[0]+s,q[1]])):p,b:[b[0]+s,b[1],b[2]+s,b[3]]})}}
  if(gl){theme();size();makeGlobe();makeLights();nodeInit()}load(0);play(0);if(!calm){if(gl)t0=performance.now();Object.assign(view,{la:18,lo:-38,d:17000,tilt:.02,h:0});setTimeout(()=>{if(!run)start()},gl?3200:0)}window.__sk={get run(){return run},view,near:()=>near,go:x=>{step(x)}}}).catch(e=>{$('#st').textContent='Could not load the map data. Reload the page.';console.error(e)});
 requestAnimationFrame(frame);
-// the live demo needs the Sekunda server; on a plain website the button stays hidden
-fetch('v1/status').then(r=>r.ok?r.json():0).then(s=>{if(s&&'devices'in s)$('#lv').hidden=$('#lj').hidden=false}).catch(()=>{});
+// on the Sekunda server itself the buttons open its own pages; anywhere else they lead to the public server. It is not contacted until someone clicks, so it can sleep.
+fetch('v1/status').then(r=>r.ok?r.json():0).catch(()=>0).then(s=>{const b=s&&'devices'in s?'':'https://sekunda.onrender.com/';$('#lv').href=b+'join.html';$('#lj').href=b+'live.html';$('#lv').hidden=$('#lj').hidden=false});
 }

@@ -4,6 +4,8 @@ Earthquake early warning from phones and cheap sensors. Research prototype by Ru
 
 **Live site and simulator: https://rudiina.github.io/sekunda/**
 
+**Join with a phone: https://sekunda.onrender.com/join.html** (a free server, it can need a minute to wake up)
+
 ## The website
 Every push to `main` runs the tests and then publishes the `public` folder to the live site (see `.github/workflows/pages.yml`). It is in English, Albanian and Macedonian. The simulator and the "Use my phone" detector work there. Joining the phone network needs the server below.
 
@@ -25,7 +27,7 @@ The second command prints a public address ending in `trycloudflare.com`. It cha
 Devices, events and keys are saved in `data/`. Never publish that folder. **Save recording** on the table demo gives a CSV that `node test/check_recording.mjs file.csv` can read.
 
 ## The Android app
-**[Download the test version](https://github.com/Rudiina/sekunda/releases/download/app/Sekunda-test.apk)** (Android 8.1 or newer). It listens with the screen off while the phone charges, and shows warnings over the lock screen. It asks for a server address and a city, never for your location. To update, uninstall the old version first.
+**[Download the test version](https://github.com/Rudiina/sekunda/releases/download/app/Sekunda-test.apk)** (Android 8.1 or newer). It listens with the screen off while the phone charges, and shows warnings over the lock screen. It asks for a city, never for your location. To update, uninstall the old version first.
 
 Every change is built and tested on a virtual phone: a recorded earthquake is played into its motion sensor while the screen is off, then a drill must appear on the lock screen (`test/android-e2e.mjs`, screenshots in the `ci-screenshots` branch).
 
