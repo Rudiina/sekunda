@@ -2,8 +2,10 @@
 
 Earthquake early warning from phones and cheap sensors. Research prototype by Rudina Aliu (FINKI, Skopje), built with Claude. **Not an official warning service.**
 
-## Put it online
-For the site without live rooms, drag the `public` folder onto https://app.netlify.com/drop. On a phone, "Use my phone" then turns the phone into a live sensor. The site is in English, Albanian and Macedonian.
+**Live site and simulator: https://rudiina.github.io/sekunda/**
+
+## The website
+Every push to `main` runs the tests and then publishes the `public` folder to the live site (see `.github/workflows/pages.yml`). It is in English, Albanian and Macedonian. The simulator and the "Use my phone" detector work there. Joining the phone network needs the server below.
 
 ## Run the network
 You need Node 20+ on a laptop with internet. Two terminals, both in this folder:
