@@ -9,7 +9,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import http from 'node:http'; import crypto from 'node:crypto'; import { Network } from '../engine/network.js'; import { dist, mmi, tS } from '../engine/physics.js';
 const PUB = fileURLToPath(new URL('../public/', import.meta.url)), MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json' };
 const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
-export function createServer({ dir = null, now = () => Date.now() / 1000, perIp = 20, tick = 100, keys = null, ipHeader = null } = {}) {
+export function createServer({ dir = null, now = () => Date.now() / 1000, perIp = 150, tick = 100, keys = null, ipHeader = null } = {}) {
   const S = new Store(dir, keys), A = new Network({ offlineAfter: 180 }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = 1, drill = null; const told = new Map(); const rooms = new Rooms(now);
   for (const d of S.devices.values()) A.register(d.id, d.lat, d.lon, d.seen || 0);
   const same = (a, b) => typeof a === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));

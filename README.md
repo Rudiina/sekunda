@@ -95,6 +95,8 @@ Test your own method: `METHOD=./mine.js node bench/run.js`. Practise with `SET=d
 
 **Two quakes at once** (`engine/network.js`): 60,000 phones across Europe and Türkiye, Skopje and İzmit 12 seconds apart, both found in 10 of 10 runs, about 0.17 ms per report.
 
+**Load** (`node test/load.mjs 12000`): one server process, 12,000 simulated phones over real HTTP on the same computer. The first was warned 3.2 s after the quake began, the last 4.6 s. The free Render server is much weaker than this.
+
 **Sixteen real Balkan quakes since 1958 on today's cities** (`study/`): 8.5 million people at intensity 5 or more, 79% warned before the strong shaking, 61% with 3 seconds or more. Simulated.
 
 A ten-sensor pilot in Skopje, magnitude 6.1: detected 94% under the city (no warning in the city itself), 86% at 30 km (0.9 s), 49% at 60 km (4.3 s).
@@ -108,6 +110,8 @@ A ten-sensor pilot in Skopje, magnitude 6.1: detected 94% under the city (no war
 - Check the shaking formula coefficients in `engine/physics.js` against the original papers before publishing research with them.
 - The ESP32 board file has never run on hardware. Its detection core is tested, and the sketch compiles against stand-in libraries.
 - The Android app was tested on a virtual phone (Android 14), not yet on real ones. Phone makers that close background apps may stop it. Unplugged, a sleeping phone can miss a warning. There is no iPhone app; iPhones use the browser page, which stops listening when it closes.
+- One internet address may add 150 devices a day, so a school works. It also means a determined attacker can flood a very small network with fake phones.
+- A second quake in the same place within two minutes is not separated from the first.
 - The server is one process on one machine. A public service needs several, in different places.
 
 ## Why the United States
