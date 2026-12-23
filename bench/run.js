@@ -3,7 +3,7 @@
 //   ONLY="Sekunda" N=50 ...      one method, fewer earthquakes      METHOD=./mine.js ...        your own method (default export: () => new YourClass())
 import fs from 'node:fs'; import { phones, rng, gauss } from '../engine/sim.js'; import { dist } from '../engine/physics.js'; import { world } from '../engine/harsh.js'; import { METHODS } from './methods.js';
 const C = JSON.parse(fs.readFileSync(new URL('../engine/cities.json', import.meta.url))).map(([name, lat, lon, pop, cc]) => ({ name, lat, lon, pop, cc }));
-const N = +process.env.N || 100, dev = process.env.SET === 'dev', base = dev ? 900000 : 100000, qt = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? +s[Math.floor((s.length - 1) * p)].toFixed(1) : null; };
+const N = +process.env.N || 100, dev = process.env.SET === 'dev', base = dev ? 900000 : 200000, qt = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? +s[Math.floor((s.length - 1) * p)].toFixed(1) : null; };
 export const ZONES = { Balkans: [40.8, 42.6, 19.6, 22.8], Greece: [36.5, 40.6, 20.6, 24.5], 'West Türkiye': [37.6, 40.9, 26.8, 30.6], California: [33.8, 38.2, -122.4, -117.2], Utah: [40.0, 41.6, -112.2, -111.6] };
 export function play(make, D, msgs, live, end = 90) { const A = make(); for (const d of D) { A.register(d.id, d.lat, d.lon); A.beat(d.id, live ? live.has(d.id) ? 0 : -1e4 : 1e9); } let first = null; for (const m of msgs) { if (m.arrives > end) break; const e = A.tick(m.arrives) || (m.max ? A.grow(m.id, m.max, m.arrives) : A.heard(m, m.arrives)); if (e && !first) { first = { at: m.arrives, lat: e.lat, lon: e.lon }; break; } } return first; }
 function quakes(make, zone, lo, hi) { const b = ZONES[zone], r = rng(base + 7), at = [], err = []; let hit = 0, early = 0, n = 0;

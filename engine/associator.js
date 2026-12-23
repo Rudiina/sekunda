@@ -38,12 +38,15 @@ export class Associator {
   }
   solve(now) {
     const all = [...this.picks.values()]; if (all.length < 4) return null;
+    if (this.event?.loud && this.event.cells >= 15) {                       // already found: only sharpen it with reports its own first wave can explain, so the second wave cannot drag it away
+      const e = this.event, k = KM * Math.cos(e.lat * Math.PI / 180), own = all.filter(p => { const h = Math.hypot((p.lat - e.lat) * KM, (p.lon - e.lon) * k, e.depth); return h < 250 && Math.abs(p.t - e.t0 - h / VP) < 2.5 + .02 * h && p.t < e.t0 + h / VS - .3; }), old = { ...e };
+      const f = own.length >= 4 && this.first(now, own, e.t0 + 1.5); if (f && (f.cells < old.cells * .8 || Math.abs(f.t0 - old.t0) > 4 || dist(f.lat, f.lon, old.lat, old.lon) > 40)) { this.event = { ...old, updated: now }; this.size(now); } return this.event; }
     // the hot spot: the report with the most company nearby in space and time. Only reports a wave from there could cause are kept,
     // so false reports from the other end of the country do not count for or against
     const recent = all.length > 60 ? all.slice(-60) : all; let hot = null, hn = 0;
     for (const a of recent) { const k = KM * Math.cos(a.lat * Math.PI / 180); let n = 0; for (const b of all) if (Math.abs(b.t - a.t) < 3 && Math.abs(b.lat - a.lat) < .4 && ((b.lat - a.lat) * KM) ** 2 + ((b.lon - a.lon) * k) ** 2 < 1600) n++; if (n > hn) { hn = n; hot = a; } }
     const kh = KM * Math.cos(hot.lat * Math.PI / 180), b0 = hot.t, close = all.filter(p => { const d = Math.hypot((p.lat - hot.lat) * KM, (p.lon - hot.lon) * kh); return d < 300 && Math.abs(p.t - b0) < 4 + d / 3.2; });
-    return this.first(now, close, b0) || (this.event ? null : this.both(now, close));
+    return this.first(now, close, b0) || (this.event?.loud ? null : this.both(now, close));
   }
   first(now, all, b0) {                           // the fast path: a first wave that nearly everybody near the source felt
     const by = new Map(); for (const p of all) { const c = by.get(p.cell); c ? c.push(p) : by.set(p.cell, [p]); }
@@ -91,7 +94,7 @@ export class Associator {
     let live = 0, hit = 0; const reach = med(hs, .75); for (const [id, d] of this.devices) { if (now - d.seen > this.offlineAfter || Math.abs(d.lat - lat) * KM > reach) continue; const dy = (d.lat - lat) * KM, dx = (d.lon - lon) * k, h = Math.sqrt(dx * dx + dy * dy + 100); if (h > reach || t0 + h / VS > now - 1.6) continue; live++; const q = this.picks.get(id); if (q && Math.min(Math.abs(q.t - t0 - h / VP), Math.abs(q.t - t0 - h / VS)) < .8 + .012 * h) hit++; }
     // phones that barely felt it cannot all agree, phones that say it was strong must: the weaker the reports, the fewer are needed
     const agree = live ? hit / live : 0, need = Math.max(.1, Math.min(this.agree, .1 + (med(strong) - 1.5) * .1)); if (live < 10 || agree < need) return no('neighbours disagree');
-    this.rejected = null; this.event = { lat, lon, depth: 10, t0, cells: inl.length, fit: inl.length / after, agree, loud: hit >= this.enough(live), updated: now, declared: now }; this.size(now); return this.event;
+    this.rejected = null; this.event = { lat, lon, depth: 10, t0, cells: inl.length, fit: inl.length / after, agree, loud: hit >= this.enough(live), updated: now, declared: this.event?.declared ?? now }; this.size(now); return this.event;
   }
   size(now) {                                     // magnitude: from early P peaks at first, from real shaking as soon as it is measured
     const e = this.event, early = [], late = []; this.obs = [];
