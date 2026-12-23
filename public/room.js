@@ -168,6 +168,7 @@ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/inne
 let pr=Math.min(1.75,devicePixelRatio);const size=()=>{if(!g)return;g.setPixelRatio(pr);g.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?66:52;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
 function step(dt){if(mode==='run')rules(dt);T0+=dt;acc=Math.min(.12,acc+dt);while(acc>=1/120){physics(1/120);acc-=1/120}draw(dt)}
 let slow=0,nf=0,manual=false;function frame(n){requestAnimationFrame(frame);if(manual||document.hidden){last=n;return}const raw=(n-last)/1000||0;last=n;const dt=Math.min(.1,raw);if(raw>.034)slow++;if(++nf===90){if(slow>45&&pr>.8){pr=Math.max(.75,pr*.72);size()}nf=slow=0}/* slow phones draw fewer pixels, the seconds stay true */step(dt)}
+/* phones can take the graphics away when you switch apps: load the room again instead of showing it black */$('#c').addEventListener('webglcontextlost',e=>e.preventDefault());$('#c').addEventListener('webglcontextrestored',()=>location.reload());
 reset();lang();if(g)requestAnimationFrame(frame);else{$('#c').style.display='none'}document.fonts?.ready.then(()=>{lang();seen=''});
 window.__room={at:(w,p,h)=>{manual=true;begin(w);while(T0<p-1e-6){if(h!=null&&T0>=h&&went==null){$('#hide').hidden=false;hideNow()}if(mode==='run')rules(1/60);T0+=1/60;physics(1/120);physics(1/120);}draw(1/60)},step:d=>{manual=true;step(d)},S:S_AT,W:W_AT,LEFT,get mode(){return mode}};
 }

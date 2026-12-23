@@ -12,6 +12,7 @@ let C=[],world,E={lat:42.1,lon:21.4,mag:6.1,depth:6},scen=0,sel='Tetovo',run=nul
 // ---------- 3D ----------
 const R=6371,rad=Math.PI/180,cv=$('#gl'),V=(la,lo,r=R)=>new THREE.Vector3(r*Math.cos(la*rad)*Math.sin(lo*rad),r*Math.sin(la*rad),r*Math.cos(la*rad)*Math.cos(lo*rad));
 let gl;try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch{}
+/* phones can take the graphics away when you switch apps: load the page again instead of showing a black map */cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>location.reload());
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,10,60000);
 const U={uE:{value:V(42.1,21.4).normalize()},uT:{value:-1},uH:{value:1},uZ:{value:6},uP:{value:new THREE.Color()},uS:{value:new THREE.Color()},uI:{value:new THREE.Color()},uPx:{value:1},uV:{value:new THREE.Vector2(6.1,3.5)}};
 const G=`uniform vec3 uE;uniform vec2 uV;uniform float uT,uH,uZ;float kd(vec3 n){return 12742.*asin(clamp(length(n-uE)*.5,0.,1.));}
