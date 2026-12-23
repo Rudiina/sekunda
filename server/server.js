@@ -7,14 +7,14 @@
 // It also serves the website from ../public, so one address is enough.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { Rooms } from './rooms.js'; import { Store } from './store.js';
 import http from 'node:http'; import crypto from 'node:crypto'; import { Network } from '../engine/network.js'; import { dist, mmi, tS } from '../engine/physics.js';
-const PUB = fileURLToPath(new URL('../public/', import.meta.url)), MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json' };
+const PUB = fileURLToPath(new URL('../public/', import.meta.url)), MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', pdf: 'application/pdf', jpg: 'image/jpeg' };
 const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
 export function createServer({ dir = null, now = () => Date.now() / 1000, perIp = 150, tick = 100, keys = null, ipHeader = null } = {}) {
   const S = new Store(dir, keys), A = new Network({ offlineAfter: 180 }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = 1, drill = null; const told = new Map(); const rooms = new Rooms(now);
   for (const d of S.devices.values()) A.register(d.id, d.lat, d.lon, d.seen || 0);
   const same = (a, b) => typeof a === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
   const sign = id => crypto.createHmac('sha256', S.keys.secret).update(id).digest('hex').slice(0, 32), good = (id, t) => typeof id === 'string' && /^[0-9a-f]{32}$/.test(t || '') && S.devices.has(id) && same(t, sign(id));
-  const running = () => drill && now() - drill.t0 < 90 ? [drill] : A.events(now()), active = () => running().reduce((a, e) => !a || e.mag > a.mag ? e : a, null);
+  const running = () => { const real = A.events(now()); return drill && now() - drill.t0 < 90 && !real.some(e => e.loud !== false) ? [drill] : real; }, active = () => running().reduce((a, e) => !a || e.mag > a.mag ? e : a, null);
   const pub = e => e && { lat: +e.lat.toFixed(3), lon: +e.lon.toFixed(3), depth: e.depth, magnitude: +e.mag.toFixed(1), origin: e.t0, declared: e.declared, places: e.cells, measured: e.measured || 0, loud: e.loud !== false, drill: !!e.drill };
   // each device hears about a quake that is still coming first, otherwise about the one that shook it most
   const personal = d => { let b = null; const L = running(), near = L.length && !L[0].drill ? A.nearby(d.lat, d.lon) : 0; for (const e of L) { const km = dist(e.lat, e.lon, d.lat, d.lon), I = Math.max(mmi(e.mag, km, e.depth), km < 400 ? near : 0); const rank = (e.loud !== false && I >= A.alertMMI && e.t0 + tS(km, e.depth) - now() > -8 ? 20 : 0) + I; if (!b || rank > b.rank) b = { e, km, I, rank }; } if (!b) return { v: version, event: null };
@@ -27,7 +27,8 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
   const online = () => { const t = now(); let n = 0; for (const d of S.devices.values()) if (t - d.seen < A.offlineAfter) n++; return n; };
   let day = 0; const newDay = () => { const d = Math.floor(now() / 86400); if (d !== day) { day = d; ips.clear(); } };
   const ipOf = q => { if (ipHeader && q.headers[ipHeader]) return String(q.headers[ipHeader]).slice(0, 64);   // set only behind a proxy that overwrites this header
-    const a = q.socket.remoteAddress || ''; return /127\.0\.0\.1$|^::1$/.test(a) && q.headers['cf-connecting-ip'] || a; };           // behind the local tunnel, use the real address
+    const a = q.socket.remoteAddress || ''; return /127\.0\.0\.1$|^::1$/.test(a) && q.headers['cf-connecting-ip'] || a; };
+  const net = ip => { if (!ip.includes(':') || /^::ffff:\d/i.test(ip)) return ip; const [a, b = ''] = ip.split('::'), l = a ? a.split(':') : [], r = b ? b.split(':') : []; return [...l, ...Array(Math.max(0, ip.includes('::') ? 8 - l.length - r.length : 0)).fill('0'), ...r].slice(0, 4).map(x => parseInt(x, 16) || 0).join(':'); };      // one IPv6 home owns a whole /64, so it counts as one address           // behind the local tunnel, use the real address
   const body = q => new Promise((ok, no) => { let s = ''; q.on('data', c => { s += c; if (s.length > 2048) { no(new Error('too large')); q.destroy(); } }); q.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { no(e); } }); q.on('error', no); });
   const srv = http.createServer(async (q, r) => {
     const out = (c, o, type = 'application/json') => { r.writeHead(c, { 'content-type': type, 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-admin' }); r.end(typeof o === 'string' ? o : JSON.stringify(o)); };
@@ -35,7 +36,7 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
     try {
       if (q.method === 'OPTIONS') return out(204, '');
       if (q.method === 'POST' && url === '/v1/register') {
-        const b = await body(q), ip = ipOf(q); if (!num(b.lat, -90, 90) || !num(b.lon, -180, 180)) return out(400, { error: 'bad position' });
+        const b = await body(q), ip = net(ipOf(q)); if (!num(b.lat, -90, 90) || !num(b.lon, -180, 180)) return out(400, { error: 'bad position' });
         newDay(); const n = (ips.get(ip) || 0) + 1; if (n > perIp || S.devices.size >= 50000) return out(429, { error: 'too many devices from this address' }); ips.set(ip, n);
         const node = b.kind === 'node', k = node ? 1000 : 100, d = { id: crypto.randomUUID(), kind: node ? 'node' : 'phone', name: node && typeof b.name === 'string' ? b.name.slice(0, 40) : '', lat: Math.round(b.lat * k) / k, lon: Math.round(b.lon * k) / k, since: now(), seen: now() };   // phones: position kept to about 1 km, for privacy
         S.devices.set(d.id, d); A.register(d.id, d.lat, d.lon, d.seen); S.save(); recount(); return out(200, { id: d.id, token: sign(d.id) });

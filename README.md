@@ -38,7 +38,7 @@ Every change is built and tested on a virtual phone: a recorded earthquake is pl
 
 ## Test it
 ```
-npm test          # 20 tests, needs a C compiler
+npm test          # 22 tests, needs a C compiler
 npm run bench     # the exam for all methods, about 10 minutes
 npm run harsh     # the harsh simulation, about 5 minutes
 ```

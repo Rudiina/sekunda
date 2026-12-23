@@ -1,0 +1,12 @@
+// A practice alarm must never stand in the way of a real one.
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { createServer } from '../server/server.js'; import { phones } from '../engine/sim.js'; import { tP, dist } from '../engine/physics.js';
+const C = JSON.parse(fs.readFileSync(new URL('../engine/cities.json', import.meta.url))).map(([name, lat, lon, pop]) => ({ name, lat, lon, pop }));
+test('a real quake during a drill replaces the drill for every phone', async () => {
+  const s = createServer({ perIp: 1e9 }); await new Promise(r => s.listen(0, r)); const U = `http://127.0.0.1:${s.address().port}`, post = (p, b, h = {}) => fetch(U + p, { method: 'POST', headers: h, body: JSON.stringify(b) }).then(r => r.json()), D = phones(C, 42, 21.43, { share: .004, radius: 60, cap: 60, seed: 2 }), reg = [];
+  for (const d of D) reg.push(await post('/v1/register', { lat: d.lat, lon: d.lon })); const ask = r => fetch(`${U}/v1/poll?id=${r.id}&token=${r.token}&v=0`).then(x => x.json()); for (const r of reg) await ask(r);
+  await post('/v1/drill', { lat: 41, lon: 20.5, mag: 8 }, { 'x-admin': s.adminKey }); assert.equal((await ask(reg[0])).event.drill, true);
+  const q = { lat: 42.05, lon: 21.3 }, t0 = Date.now() / 1000 - 14; await Promise.all(D.map((d, i) => post('/v1/pick', { id: reg[i].id, token: reg[i].token, ago: Date.now() / 1000 - t0 - tP(dist(q.lat, q.lon, d.lat, d.lon), 10), peak: .08 })));
+  await new Promise(r => setTimeout(r, 1200)); const a = await ask(reg[0]); s.close(); s.closeAllConnections?.(); assert.ok(s.engine.event, 'the engine found it'); assert.equal(a.event.drill, false, 'the phone still shows the drill'); });
+test('one IPv6 home cannot dodge the device limit by changing its address', async () => {
+  const s = createServer({ perIp: 3, ipHeader: 'x-real' }); await new Promise(r => s.listen(0, r)); const go = ip => fetch(`http://127.0.0.1:${s.address().port}/v1/register`, { method: 'POST', headers: { 'x-real': ip }, body: '{"lat":42,"lon":21.4}' }).then(r => r.status);
+  const a = []; for (const ip of ['2001:db8:1:2::1', '2001:db8:1:2::2', '2001:0db8:1:2:aaaa:1:2:3', '2001:db8:1:2:ffff::9']) a.push(await go(ip)); assert.deepEqual(a, [200, 200, 200, 429]); assert.equal(await go('2001:db8:1:3::1'), 200); assert.equal(await go('5.6.7.8'), 200); assert.equal((await fetch(`http://127.0.0.1:${s.address().port}/Sekunda-report.pdf`)).headers.get('content-type'), 'application/pdf'); s.close(); s.closeAllConnections?.(); });
