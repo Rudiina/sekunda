@@ -1,11 +1,12 @@
 // The whole world at once. The map is cut into overlapping regions, each with its own quake finder, so
 //   - two earthquakes in different places at the same moment are two events
 //   - a report only costs work in its own region, however many devices exist elsewhere
+//   - a region is ready for the next quake 60 seconds after the last one began, while the first warning stays up for two minutes
 // A quake near a border is seen by several regions and is merged back into one event.
 import { Associator } from './associator.js'; import { dist, mmi, tS } from './physics.js';
 const SIZE = 8, MARGIN = 1.6;                      // degrees of latitude: regions of about 890 km, each also watching 180 km past its border
 export class Network {
-  constructor(opt = {}) { this.opt = opt; this.regions = new Map(); this.home = new Map(); this.known = []; this.alertMMI = opt.alertMMI ?? 4; this.offlineAfter = opt.offlineAfter ?? 900; }
+  constructor(opt = {}) { this.opt = { hold: 60, ...opt }; this.regions = new Map(); this.home = new Map(); this.known = []; this.alertMMI = opt.alertMMI ?? 4; this.offlineAfter = opt.offlineAfter ?? 900; }
   tiles(lat, lon) {                               // every region whose area, margin included, holds this place
     const out = []; for (let i = Math.floor((lat - MARGIN) / SIZE); i <= Math.floor((lat + MARGIN) / SIZE); i++) { const c = Math.max(.05, Math.cos((i + .5) * SIZE * Math.PI / 180)), n = Math.max(1, Math.floor(360 * c / SIZE)), w = 360 / n, m = MARGIN / c, seen = new Set(); for (let j = Math.floor((lon + 180 - m) / w); j <= Math.floor((lon + 180 + m) / w); j++) { const k = (j % n + n) % n; if (!seen.has(k)) { seen.add(k); out.push(i + ':' + k); } } } return out; }
   register(id, lat, lon, seen = Infinity) { this.drop(id); const at = this.tiles(lat, lon).map(k => { let r = this.regions.get(k); if (!r) this.regions.set(k, r = new Associator(this.opt)); r.register(id, lat, lon, seen); return r; }); this.home.set(id, at); }
@@ -26,6 +27,6 @@ export class Network {
   get event() { return this.known.reduce((a, k) => !a || k.best.mag > a.mag ? k.best : a, null); }
   get rejected() { for (const r of this.regions.values()) if (r.rejected) return r.rejected; return null; }
   nearby(lat, lon) { let m = 0; for (const k of this.tiles(lat, lon)) m = Math.max(m, this.regions.get(k)?.nearby(lat, lon) || 0); return m; }
-  forecast(lat, lon, now) {                       // for one place: the event that will shake it most
-    let best = null; const near = this.nearby(lat, lon); for (const e of this.events(now)) { const km = dist(e.lat, e.lon, lat, lon), I = Math.max(mmi(e.mag, km, e.depth), km < 400 ? near : 0); if (!best || I > best.intensity) best = { event: e, km, intensity: I, seconds: e.t0 + tS(km, e.depth) - now, alert: e.loud !== false && I >= this.alertMMI }; } return best; }
+  forecast(lat, lon, now) {                       // for one place: a warning that still lies ahead first, otherwise the event that shook it most
+    let best = null; const near = this.nearby(lat, lon); for (const e of this.events(now)) { const km = dist(e.lat, e.lon, lat, lon), I = Math.max(mmi(e.mag, km, e.depth), km < 400 ? near : 0); const seconds = e.t0 + tS(km, e.depth) - now, alert = e.loud !== false && I >= this.alertMMI, rank = (alert && seconds > -8 ? 20 : 0) + I; if (!best || rank > best.rank) best = { rank, event: e, km, intensity: I, seconds, alert }; } return best; }
 }

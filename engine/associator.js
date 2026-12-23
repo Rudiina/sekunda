@@ -12,8 +12,8 @@ const med = (a, p = .5) => { const s = Float64Array.from(a).sort(); return s[Mat
 const cell = (la, lo) => Math.round(la * 50) + ':' + Math.round(lo * 50 * Math.cos(la * Math.PI / 180));
 const DEPTHS = [5, 10, 18, 30, 48];
 export class Associator {
-  constructor({ minCells = 6, tol = .5, agree = .3, sure = 1.3, window = 40, alertMMI = 4, offlineAfter = 900 } = {}) {
-    Object.assign(this, { minCells, tol, agree, sure, window, alertMMI, offlineAfter }); this.devices = new Map(); this.picks = new Map(); this.event = null; this.rejected = null; this.tried = -Infinity; this.dirty = false; }
+  constructor({ minCells = 6, tol = .5, agree = .3, sure = 1.3, window = 40, hold = 120, alertMMI = 4, offlineAfter = 900 } = {}) {
+    Object.assign(this, { minCells, tol, agree, sure, window, hold, alertMMI, offlineAfter }); this.devices = new Map(); this.picks = new Map(); this.event = null; this.rejected = null; this.tried = -Infinity; this.dirty = false; }
   register(id, lat, lon, seen = Infinity) { this.devices.set(id, { lat, lon, seen, cell: cell(lat, lon) }); }
   // how many of n phones must agree: the share asked for, plus a margin so that a few lucky phones in a small sample are not enough
   enough(n) { return this.agree * n + this.sure * Math.sqrt(n * this.agree * (1 - this.agree)); }
@@ -21,7 +21,7 @@ export class Associator {
   heard(p, now = p.t) {                           // p: {id, t, peak}, now: arrival time at the server; position comes from registration, never from the report
     const d = this.devices.get(p.id); if (!d || !isFinite(p.t) || !(p.peak > 0)) return null;
     if (d.seen < now) d.seen = now;
-    if (this.event && now - this.event.t0 > 120) { this.event = null; this.picks.clear(); }
+    if (this.event && now - this.event.t0 > this.hold) { this.event = null; this.obs = null; for (const [k, q] of this.picks) if (now - q.t > 6) this.picks.delete(k); }
     if (now - (this.swept ?? -1e9) > .5) { this.swept = now; for (const [k, q] of this.picks) if (now - q.t > (this.event ? 120 : this.window)) this.picks.delete(k); }
     const old = this.picks.get(p.id); if (old && this.event && old.t > this.event.t0) return this.event;      // during a quake the first report counts, echoes do not
     this.picks.set(p.id, { id: p.id, t: p.t, peak: p.peak, lat: d.lat, lon: d.lon, cell: d.cell }); this.dirty = true;

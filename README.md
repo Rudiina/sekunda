@@ -38,7 +38,7 @@ Every change is built and tested on a virtual phone: a recorded earthquake is pl
 
 ## Test it
 ```
-npm test          # 11 tests, needs a C compiler
+npm test          # 17 tests, needs a C compiler
 npm run bench     # the exam for all methods, about 10 minutes
 npm run harsh     # the harsh simulation, about 5 minutes
 ```
@@ -111,7 +111,7 @@ A ten-sensor pilot in Skopje, magnitude 6.1: detected 94% under the city (no war
 - The ESP32 board file has never run on hardware. Its detection core is tested, and the sketch compiles against stand-in libraries.
 - The Android app was tested on a virtual phone (Android 14), not yet on real ones. Phone makers that close background apps may stop it. Unplugged, a sleeping phone can miss a warning. There is no iPhone app; iPhones use the browser page, which stops listening when it closes.
 - One internet address may add 150 devices a day, so a school works. It also means a determined attacker can flood a very small network with fake phones.
-- A second quake in the same place within two minutes is not separated from the first.
+- A second quake in the same place is separated only from about one minute after the first: 40 of 40 simulated runs at 65 seconds, 27 of 40 and about 7 seconds later than usual at 30 seconds.
 - The server is one process on one machine. A public service needs several, in different places.
 
 ## Why the United States

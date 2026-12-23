@@ -4,10 +4,11 @@
 - Engine: P and S together for far quakes, quiet notices that never sound a siren, confidence margin, steady location, many quakes at once (`engine/network.js`), server uses it.
 - `bench/`: open exam with five methods. `study/history.js`: 16 past quakes. `report/make.mjs`: technical report.
 - Site: film section, research page in three languages, new numbers.
+- Second quake from 60 s after the first, load test, claims test (numbers on site and README must match the results), 150 devices per address.
+- Study guide for Rudina (private Claude doc): https://claude.ai/artifact/Xg38WHH7sXhs7C83YJrEof
 ## Rules
 Tune only on `SET=dev`. After an engine change draw new exam seeds (`base` in `bench/run.js`), then update: bench/results.json, harsh results, history, site numbers (index.html table, i18n r2 hn l2 l6), README, report.
 ## Next
-1. Aftershock or second quake in the same place within two minutes.
-2. Load test of the real server (thousands of devices).
+1. Second quake sooner than one minute after the first.
 3. Phone recordings of real quakes, if an open set can be reached.
 4. Accessibility and speed check of the site.
