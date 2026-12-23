@@ -2,9 +2,7 @@
 
 Earthquake early warning from phones and cheap sensors. Research prototype by Rudina Aliu (FINKI, Skopje), built with Claude. **Not an official warning service.**
 
-On 26 July 1963 the clock at Skopje railway station stopped at 5:17. The front page of this project is that clock, running again: it is numbered in seconds, and every town stands where the strong wave will reach it.
-
-**Live: https://rudiina.github.io/sekunda/** · [3D simulator](https://rudiina.github.io/sekunda/system.html) · [Research](https://rudiina.github.io/sekunda/research.html) · [Technical report (PDF)](https://rudiina.github.io/sekunda/Sekunda-report.pdf) · [Film](https://rudiina.github.io/sekunda/#film)
+**Live: https://rudiina.github.io/sekunda/** · [1963 clock](https://rudiina.github.io/sekunda/clock.html) · [Research](https://rudiina.github.io/sekunda/research.html) · [Technical report (PDF)](https://rudiina.github.io/sekunda/Sekunda-report.pdf) · [Film](https://rudiina.github.io/sekunda/#film)
 
 **Join with a phone: https://sekunda.onrender.com/join.html** (a free server, it can need a minute to wake up)
 
