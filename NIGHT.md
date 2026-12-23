@@ -15,3 +15,6 @@ Tune only on `SET=dev`. After an engine change draw new exam seeds (`base` in `b
 ## Next
 3. Phone recordings of real quakes, if an open set can be reached.
 5. OpenEEW or the central Italy MEMS set (Data in Brief 2024) would give real low-cost sensor recordings. Not reachable from this workspace, Rudina could download it.
+
+## Front page (23 Dec)
+The 3D map tells the story by scrolling (`#story`, code "the story" in `site/app.js`). Scrolling sets the time of one precomputed run of the real engine, so every number in the captions comes from the engine. Yellow is only the warning, red is only the destructive wave. The clock page uses a constant 3.5 km/s, the map uses the harsh simulator with uneven speeds, so far towns can differ by a second.
