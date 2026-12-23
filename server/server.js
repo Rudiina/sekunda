@@ -18,6 +18,10 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
   for (const e of S.events) if (e.id && born - e.origin < 120) { A.restore({ id: e.id, lat: e.lat, lon: e.lon, depth: e.depth, mag: e.magnitude, t0: e.origin, declared: e.declared, updated: e.declared, cells: e.places, measured: e.measured, loud: e.loud }); told.set(e.id, { updated: e.declared, rec: e }); }
   const same = (a, b) => typeof a === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
   const sign = id => crypto.createHmac('sha256', S.keys.secret).update(id).digest('hex').slice(0, 32), good = (id, t) => typeof id === 'string' && /^[0-9a-f]{32}$/.test(t || '') && S.devices.has(id) && same(t, sign(id));
+  // A school phone carries its own memory: a signed note with its start date and its diary. A server that lost its disk gets it back from the phone, and nobody can write such a note himself.
+  const seal = s => crypto.createHmac('sha256', S.keys.secret).update('memo:' + s).digest('hex');
+  const memo = d => { const s = zlib.deflateRawSync(JSON.stringify({ id: d.id, name: d.name, lat: d.lat, lon: d.lon, since: d.since, at: now(), diary: A.diary(d.id) || [] })).toString('base64url'); return s + '.' + seal(s); };
+  const recall = (m, d) => { if (typeof m !== 'string') return null; const [s, h] = m.split('.'); if (!/^[0-9a-f]{64}$/.test(h || '') || !same(h, seal(s))) return null; const o = JSON.parse(zlib.inflateRawSync(Buffer.from(s, 'base64url'), { maxOutputLength: 200000 })); return o.name === d.name && o.lat === d.lat && o.lon === d.lon && now() - o.at < 10 * 86400 ? o : null; };      // only for the same place, and only while the diary still says something
   const running = () => { const real = A.events(now()); return drill && now() - drill.t0 < 90 && !real.some(e => e.loud !== false) ? [drill] : real; }, active = () => running().reduce((a, e) => !a || e.mag > a.mag ? e : a, null);
   const pub = e => e && { lat: +e.lat.toFixed(3), lon: +e.lon.toFixed(3), depth: e.depth, magnitude: +e.mag.toFixed(1), origin: e.t0, declared: e.declared, places: e.cells, measured: e.measured || 0, loud: e.loud !== false, drill: !!e.drill };
   // each device hears about a quake that is still coming first, otherwise about the one that shook it most
@@ -33,21 +37,23 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
   const ipOf = q => { if (ipHeader && q.headers[ipHeader]) return String(q.headers[ipHeader]).slice(0, 64);   // set only behind a proxy that overwrites this header
     const a = q.socket.remoteAddress || ''; return /127\.0\.0\.1$|^::1$/.test(a) && q.headers['cf-connecting-ip'] || a; };
   const net = ip => { if (!ip.includes(':') || /^::ffff:\d/i.test(ip)) return ip; const [a, b = ''] = ip.split('::'), l = a ? a.split(':') : [], r = b ? b.split(':') : []; return [...l, ...Array(Math.max(0, ip.includes('::') ? 8 - l.length - r.length : 0)).fill('0'), ...r].slice(0, 4).map(x => parseInt(x, 16) || 0).join(':'); };      // one IPv6 home owns a whole /64, so it counts as one address           // behind the local tunnel, use the real address
-  const body = q => new Promise((ok, no) => { let s = ''; q.on('data', c => { s += c; if (s.length > 2048) { no(new Error('too large')); q.destroy(); } }); q.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { no(e); } }); q.on('error', no); });
+  const body = (q, max = 2048) => new Promise((ok, no) => { let s = ''; q.on('data', c => { s += c; if (s.length > max) { no(new Error('too large')); q.destroy(); } }); q.on('end', () => { try { ok(JSON.parse(s)); } catch (e) { no(e); } }); q.on('error', no); });
   const srv = http.createServer(async (q, r) => {
     const out = (c, o, type = 'application/json') => { r.writeHead(c, { 'content-type': type, 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, x-admin' }); r.end(typeof o === 'string' ? o : JSON.stringify(o)); };
     const url = q.url.split('?')[0];
     try {
       if (q.method === 'OPTIONS') return out(204, '');
       if (q.method === 'POST' && url === '/v1/register') {
-        const b = await body(q), ip = net(ipOf(q)); if (!num(b.lat, -90, 90) || !num(b.lon, -180, 180)) return out(400, { error: 'bad position' });
+        const b = await body(q, 40000), ip = net(ipOf(q)); if (!num(b.lat, -90, 90) || !num(b.lon, -180, 180)) return out(400, { error: 'bad position' });
         newDay(); const n = (ips.get(ip) || 0) + 1; if (n > perIp || S.devices.size >= 50000) return out(429, { error: 'too many devices from this address' }); ips.set(ip, n);
         const node = b.kind === 'node', school = b.kind === 'school', k = node || school ? 1000 : 100, d = { id: crypto.randomUUID(), kind: node ? 'node' : school ? 'school' : 'phone', name: (node || school) && typeof b.name === 'string' ? b.name.slice(0, 60) : '', lat: Math.round(b.lat * k) / k, lon: Math.round(b.lon * k) / k, since: now(), seen: now() };   // phones: position kept to about 1 km, for privacy
+        const was = school && recall(b.memo, d); if (was) { if (S.devices.has(was.id)) return out(200, { id: was.id, token: sign(was.id) }); d.id = was.id; d.since = was.since; d.diary = was.diary; }
         S.devices.set(d.id, d); A.register(d.id, d.lat, d.lon, d.seen, past(d)); S.save(); recount(); return out(200, { id: d.id, token: sign(d.id) });
       }
-      if (q.method === 'POST' && /^\/v1\/(pick|grow|beat|leave)$/.test(url)) {
+      if (q.method === 'POST' && /^\/v1\/(pick|grow|beat|leave|memo)$/.test(url)) {
         const b = await body(q), t = now(); if (!good(b.id, b.token)) return out(401, { error: 'unknown device' }); const d = S.devices.get(b.id); d.seen = t; A.beat(d.id, t);
         if (url === '/v1/leave') { S.devices.delete(d.id); A.drop(d.id); S.save(); recount(); return out(200, { ok: true }); }
+        if (url === '/v1/memo') return out(200, { memo: d.kind === 'school' ? memo(d) : null });
         if (url === '/v1/beat') { for (const k of ['noise', 'bad', 'up', 'rssi', 'trips']) if (typeof b[k] === 'number' && isFinite(b[k])) d[k] = b[k]; S.save(); return out(200, { ok: true, online: online() }); }
         if (url === '/v1/grow') { if (!num(b.max, 1e-4, 4)) return out(400, { error: 'bad value' }); check(A.grow(d.id, b.max, t)); return out(200, { ok: true }); }
         if (num(b.ago, 0, 15)) b.t = t - b.ago;              // devices send 'seconds ago', so their clocks do not matter

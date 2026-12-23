@@ -101,17 +101,19 @@ public class ListenService extends Service implements SensorEventListener {
   private String server() { return pref.getString("server", ""); }
   private JSONObject me() throws JSONException { String id = pref.getString("id", null); return id == null ? null : new JSONObject().put("id", id).put("token", pref.getString("token", "")); }
   private void pollLoop() {
-    long v = 0, wait = 1500;
+    long v = 0, wait = 1500, noted = 0;
     while (!stop) try {
       JSONObject o = me();
-      if (o == null) { JSONObject r = Net.call(server(), "register", new JSONObject().put("kind", pref.getBoolean("school", false) ? "school" : "phone").put("name", pref.getBoolean("school", false) ? pref.getString("city", "") : "").put("lat", Double.parseDouble(pref.getString("lat", "0"))).put("lon", Double.parseDouble(pref.getString("lon", "0"))), 8000); pref.edit().putString("id", r.getString("id")).putString("token", r.getString("token")).apply(); Log.i(TAG, "registered"); v = 0; continue; }
+      if (o == null) { JSONObject r = Net.call(server(), "register", new JSONObject().put("kind", pref.getBoolean("school", false) ? "school" : "phone").put("name", pref.getBoolean("school", false) ? pref.getString("city", "") : "").put("lat", Double.parseDouble(pref.getString("lat", "0"))).put("lon", Double.parseDouble(pref.getString("lon", "0"))).put("memo", pref.getString("memo", "")), 8000); pref.edit().putString("id", r.getString("id")).putString("token", r.getString("token")).apply(); Log.i(TAG, "registered"); v = 0; noted = 0; continue; }
       JSONObject s = Net.call(server(), "poll?id=" + o.getString("id") + "&token=" + o.getString("token") + "&v=" + v, null, 30000);
       if (stop) return; v = s.getLong("v"); online = s.optInt("online"); trial = s.optInt("trial"); wait = 1500; if (offline) offline = false; if (!s.isNull("event")) onQuake(s.getJSONObject("event")); refresh();
+      // a school phone keeps a signed copy of what it learned, so a server that forgets everything gets it back
+      if (pref.getBoolean("school", false) && (noted == 0 || SystemClock.elapsedRealtime() - noted > 1800000)) { noted = SystemClock.elapsedRealtime(); JSONObject n = Net.call(server(), "memo", o, 8000); if (!n.isNull("memo")) { pref.edit().putString("memo", n.getString("memo")).apply(); Log.i(TAG, "memory saved"); } }
     } catch (Net.Refused e) { if (e.code == 401 && !stop) pref.edit().remove("id").remove("token").apply(); pause(e.code == 401 ? 500 : 10000); }
       catch (IOException | JSONException | RuntimeException e) { if (stop) return; offline = true; Log.w(TAG, "offline: " + e); refresh(); pause(wait); wait = Math.min(20000, wait * 2); v = 0; }
   }
   private static void pause(long ms) { try { Thread.sleep(ms); } catch (InterruptedException ignored) { } }
-  private void leave() { stop = true; String s = server(); try { JSONObject o = me(); pref.edit().remove("id").remove("token").putBoolean("on", false).apply(); if (o != null) new Thread(() -> { try { Net.call(s, "leave", o, 5000); } catch (IOException ignored) { } }).start(); } catch (JSONException ignored) { } }
+  private void leave() { stop = true; String s = server(); try { JSONObject o = me(); pref.edit().remove("id").remove("token").remove("memo").putBoolean("on", false).apply(); if (o != null) new Thread(() -> { try { Net.call(s, "leave", o, 5000); } catch (IOException ignored) { } }).start(); } catch (JSONException ignored) { } }
 
   // ---- warnings ----
   private void onQuake(JSONObject o) throws JSONException {
