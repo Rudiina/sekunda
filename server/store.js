@@ -8,5 +8,5 @@ export class Store {
   write(f, o) { const p = path.join(this.dir, f), t = p + '.tmp'; fs.writeFileSync(t, JSON.stringify(o), { mode: 0o600 }); fs.renameSync(t, p); }         // write aside, then swap: a crash never leaves half a file
   saveEvents() { if (this.dir) try { this.write('events.json', this.events.slice(-500)); } catch (e) { console.error('Could not save: ' + e.message); } }       // at once: a quake is the worst moment to lose two seconds of memory
   save() { if (!this.dir || this.k) return; this.k = setTimeout(() => this.flush(), 2000); this.k.unref?.(); }
-  flush() { clearTimeout(this.k); this.k = null; if (!this.dir) return; try { this.write('devices.json', [...this.devices.values()]); this.write('events.json', this.events.slice(-500)); } catch (e) { console.error('Could not save: ' + e.message); } }   // a full disk must not stop warnings
+  flush() { clearTimeout(this.k); this.k = null; if (!this.dir) return; try { this.before?.(); this.write('devices.json', [...this.devices.values()]); this.write('events.json', this.events.slice(-500)); } catch (e) { console.error('Could not save: ' + e.message); } }   // a full disk must not stop warnings
 }

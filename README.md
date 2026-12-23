@@ -8,6 +8,21 @@ Earthquake early warning from phones and cheap sensors. Research prototype by Ru
 
 **Join with a phone: https://sekunda.onrender.com/join.html** (a free server, it can need a minute to wake up)
 
+## One old phone in every school
+**[Find your school](https://rudiina.github.io/sekunda/schools.html).** 198 real schools of the Skopje region with 81,903 pupils ([open data](https://doi.org/10.17632/gjjy722fnt.4) by Jusufi, Apostolska, Kitanovski and Zdravevski, IZIIS and FINKI), 400 simulated earthquakes of magnitude 5.8 to 7.2 within 120 km. Only pupils who would feel strong shaking count.
+
+| Network | Warned before the strong wave | With 3 seconds or more |
+|---|---|---|
+| 10 sensors in the city | 54% | 15% |
+| 50 schools, one phone each | 84% | 44% |
+| 50 schools on a bad day, a third of the phones offline | 78% | 37% |
+
+**The school bell.** Bells and breaks shake phones in many schools at once. The normal engine raised a false alarm in 379 of 1,800 simulated bells. With two extra checks it raised none, and found the same share of earthquakes: every phone keeps a diary of the times when its school usually shakes, and an earthquake has to come out of silence (`FIXED` in `engine/associator.js`). A new phone only listens for 7 days. Start the server with `SEKUNDA_FIXED=1` for such a network. Study: `study/schools`.
+
+No school takes part yet. If the earthquake starts right under the city, as in 1963, almost nobody gets 3 seconds. We also tried to find the ten best places for sensors. That was no better than ten in the city, so it is not used.
+
+Related work: [phones on walls in Costa Rica](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2021AV000407), [sensors in Taiwanese schools](https://encyclopedia.pub/entry/16324), [Firstwave](https://github.com/richyrach/firstwave), another open phone warning project from 2026.
+
 ## The website
 Every push to `main` runs the tests and then publishes the `public` folder to the live site (see `.github/workflows/pages.yml`). It is in English, Albanian and Macedonian. The simulator and the "Use my phone" detector work there. Joining the phone network needs the server below.
 
@@ -40,7 +55,7 @@ Every change is built and tested on a virtual phone: a recorded earthquake is pl
 
 ## Test it
 ```
-npm test          # 25 tests, needs a C compiler
+npm test          # 31 tests, needs a C compiler
 npm run bench     # the exam for all methods, about 10 minutes
 npm run harsh     # the harsh simulation, about 5 minutes
 ```

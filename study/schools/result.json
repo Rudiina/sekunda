@@ -1,0 +1,83 @@
+{
+ "schools": 195,
+ "pupils": 81903,
+ "places": 166,
+ "within_120_km": {
+  "10 sensors in the city": {
+   "earthquakes": 400,
+   "found": 0.845,
+   "sent_after_s": 7.2,
+   "warned_before": 0.538,
+   "warned_3s": 0.151,
+   "warned_5s": 0.039
+  },
+  "20 schools": {
+   "earthquakes": 400,
+   "found": 0.973,
+   "sent_after_s": 6.2,
+   "warned_before": 0.723,
+   "warned_3s": 0.307,
+   "warned_5s": 0.112
+  },
+  "50 schools": {
+   "earthquakes": 400,
+   "found": 0.99,
+   "sent_after_s": 5.4,
+   "warned_before": 0.843,
+   "warned_3s": 0.442,
+   "warned_5s": 0.215
+  },
+  "all 166 school places": {
+   "earthquakes": 400,
+   "found": 1,
+   "sent_after_s": 5,
+   "warned_before": 0.889,
+   "warned_3s": 0.507,
+   "warned_5s": 0.264
+  },
+  "50 schools on a bad day": {
+   "earthquakes": 400,
+   "found": 0.955,
+   "sent_after_s": 5.8,
+   "warned_before": 0.784,
+   "warned_3s": 0.366,
+   "warned_5s": 0.162
+  }
+ },
+ "right_under_the_city": {
+  "50 schools": {
+   "earthquakes": 200,
+   "found": 1,
+   "sent_after_s": 3.3,
+   "warned_before": 0.154,
+   "warned_3s": 0.002,
+   "warned_5s": 0
+  },
+  "10 sensors in the city": {
+   "earthquakes": 200,
+   "found": 0.955,
+   "sent_after_s": 3.3,
+   "warned_before": 0.128,
+   "warned_3s": 0.001,
+   "warned_5s": 0
+  }
+ },
+ "bells": {
+  "before": {
+   "clocks within 3 s": 0.523,
+   "within 10 s": 0.387,
+   "within 30 s": 0.023,
+   "within 1 minute": 0,
+   "children run for a minute after it": 0.32,
+   "half the schools": 0.01
+  },
+  "now": {
+   "clocks within 3 s": 0,
+   "within 10 s": 0,
+   "within 30 s": 0,
+   "within 1 minute": 0,
+   "children run for a minute after it": 0,
+   "half the schools": 0
+  }
+ }
+}
