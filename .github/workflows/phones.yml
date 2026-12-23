@@ -1,0 +1,22 @@
+# Opens every page as an iPhone (Safari's engine) and as an Android phone (Chrome's engine), joins the network and shakes.
+name: Phones in the browser
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phones
+  cancel-in-progress: true
+jobs:
+  phones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright@1.56.0 && npx playwright install --with-deps webkit chromium
+      - run: node test/browser-phone.mjs

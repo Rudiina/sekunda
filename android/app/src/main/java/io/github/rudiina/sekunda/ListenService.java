@@ -43,7 +43,7 @@ public class ListenService extends Service implements SensorEventListener {
 
   private SharedPreferences pref; private SensorManager sensors; private Sensor accel; private HandlerThread measure, talk; private Handler measuring, talking; private Thread poll;
   private PowerManager.WakeLock wake; private WifiManager.WifiLock wifi; private Detector det; private volatile boolean stop = false, charging = false, offline = false; private int shown = 0; private double told = 0;
-  private double next, lt, lx, ly, lz; private final boolean[] moved = new boolean[700]; private double sx, sy, sz; private long reportedAt = -100000;
+  private double next, lt, lx, ly, lz; private final boolean[] moved = new boolean[700]; private double sx, sy, sz; private int count, base, still, dirt; private long reportedAt = -100000;
 
   static void start(Context c) { c.startForegroundService(new Intent(c, ListenService.class)); }
   static SharedPreferences prefs(Context c) { return c.getSharedPreferences("sekunda", MODE_PRIVATE); }
@@ -70,10 +70,12 @@ public class ListenService extends Service implements SensorEventListener {
   private final BroadcastReceiver power = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { setCharging(Intent.ACTION_POWER_CONNECTED.equals(i.getAction())); } };
   private void setCharging(boolean on) {
     charging = on; sensors.unregisterListener(this);
-    if (on) { wake.acquire(); wifi.acquire(); if (accel != null) measuring.post(() -> { det = new Detector(readAsset("model.txt")); lt = 0; java.util.Arrays.fill(moved, true); sensors.registerListener(this, accel, 20000, 0, measuring); }); } else { wake.release(); wifi.release(); }
+    if (on) { wake.acquire(); wifi.acquire(); if (accel != null) measuring.post(() -> { det = fresh(); count = base = still = dirt = 0; lt = 0; java.util.Arrays.fill(moved, true); sensors.registerListener(this, accel, 20000, 0, measuring); }); } else { wake.release(); wifi.release(); }
     refresh();
   }
   private String readAsset(String n) { try (java.io.InputStream s = getAssets().open(n)) { return Detector.read(s); } catch (IOException e) { throw new IllegalStateException(e); } }
+
+  private Detector fresh() { return new Detector(readAsset("model.txt")); }
 
   // ---- measuring ----
   @Override public void onAccuracyChanged(Sensor s, int a) { }
@@ -84,9 +86,12 @@ public class ListenService extends Service implements SensorEventListener {
   }
   private void sample(double x, double y, double z, long stamp) {
     double d = Math.abs(x - sx) + Math.abs(y - sy) + Math.abs(z - sz); sx += (x - sx) * .1; sy += (y - sy) * .1; sz += (z - sz) * .1;
-    Detector.Pick p = det.push(x, y, z); moved[det.n % 700] = d > .05; double g = det.grow(); if (det.n == 150 || det.n % 500 == 0) refresh();
+    if (count++ == 0) { sx = x; sy = y; sz = z; d = 0; }
+    moved[count % 700] = d > .05;
+    if (d > .05) { still = 0; dirt++; } else if (++still == 500) { if (dirt >= 25) { det = fresh(); base = count - 1; } dirt = 0; }      // after big movement the detector would stay deaf for up to a minute; ten still seconds later it starts again
+    Detector.Pick p = det.push(x, y, z); double g = det.grow(); if (det.n == 150 || det.n % 500 == 0) refresh();
     if (p != null) {
-      int busy = 0; for (int k = p.sample - 550; k < p.sample - 25; k++) if (k < 1 || moved[k % 700]) busy++;                 // a phone in a hand or pocket has no business reporting quakes
+      int busy = 0, s = p.sample + base; for (int k = s - 550; k < s - 25; k++) if (k < 1 || moved[k % 700]) busy++;                 // a phone in a hand or pocket has no business reporting quakes
       boolean rested = busy < 15; Log.i(TAG, String.format(Locale.US, "shake peak=%.4f quake=%b rested=%b", p.peak, p.quake, rested));
       if (p.quake && rested) { reportedAt = SystemClock.elapsedRealtime(); refresh(); long late = SystemClock.elapsedRealtimeNanos() - stamp; final long at = SystemClock.elapsedRealtime() - (det.n - p.sample) * 20L - (late > 0 && late < 2_000_000_000L ? late / 1_000_000 : 0); post("pick", "peak", p.peak, at); }
     }
@@ -134,7 +139,7 @@ public class ListenService extends Service implements SensorEventListener {
   // ---- status line ----
   private void refresh() {
     boolean r = SystemClock.elapsedRealtime() - reportedAt < 6000; Detector d = det;
-    status = offline ? R.string.s_offline : accel == null ? R.string.s_sensor : !charging ? R.string.s_plug : r ? R.string.s_reported : d == null || d.n < 150 ? R.string.s_settling : R.string.s_listening;
+    status = offline ? R.string.s_offline : accel == null ? R.string.s_sensor : !charging ? R.string.s_plug : r ? R.string.s_reported : d == null || d.n < 150 || dirt >= 25 ? R.string.s_settling : R.string.s_listening;
     if (status != shown && running) { shown = status; getSystemService(NotificationManager.class).notify(1, note()); }
   }
   private Notification note() { return new Notification.Builder(this, RUN).setSmallIcon(R.drawable.ic_note).setContentTitle("Sekunda").setContentText(getString(status)).setOngoing(true).setContentIntent(PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE)).build(); }
