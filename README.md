@@ -1,5 +1,7 @@
 # Sekunda
 
+[![The 1963 Skopje earthquake on the Sekunda map, with rings that count the seconds](site/share.jpg)](https://rudiina.github.io/sekunda/)
+
 Earthquake early warning from phones and cheap sensors. Research prototype by Rudina Aliu (FINKI, Skopje), built with Claude. **Not an official warning service.**
 
 **Live: https://rudiina.github.io/sekunda/** · [1963 clock](https://rudiina.github.io/sekunda/clock.html) · [Research](https://rudiina.github.io/sekunda/research.html) · [Technical report (PDF)](https://rudiina.github.io/sekunda/Sekunda-report.pdf) · [Film](https://rudiina.github.io/sekunda/#film)
