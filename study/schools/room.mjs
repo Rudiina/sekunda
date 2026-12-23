@@ -1,0 +1,8 @@
+// The earthquake of site/room.html: magnitude 6.9, 45 km south-east of Skopje, 50 schools with one phone each. How many seconds does a classroom in the centre get?
+// The same difficult conditions as in the school study: phones offline, lost messages, false reports.      node study/schools/room.mjs
+import { fifty } from './bell.mjs'; import { world } from '../../engine/harsh.js'; import { Associator, FIXED } from '../../engine/associator.js';
+export const Q = { lat: 41.65, lon: 21.71, mag: 6.9, depth: 10 }, ROOM = [41.9973, 21.428];
+export function seconds(times = 200) { const out = []; let missed = 0; for (let n = 0; n < times; n++) { const W = world(fifty.map((p, id) => ({ id, lat: p.lat, lon: p.lon })), Q, { seed: 9000 + n, offline: .15, loss: .04, outage: .05, falsePerHour: 1, recall: .9 }), A = new Associator({ silence: FIXED.silence, habits: true }); fifty.forEach((p, i) => { A.register(i, p.lat, p.lon); A.beat(i, W.live.has(i) ? 0 : -1e4); }); const w = W.truth(...ROOM); let at = null;
+  for (const m of W.msgs) { if (m.arrives > 70) break; const e = A.tick(m.arrives) || (m.max ? A.grow(m.id, m.max, m.arrives) : A.heard(m, m.arrives)); if (e && e.loud !== false && A.forecast(...ROOM, m.arrives).alert) { at = m.arrives + .3; break; } } if (at == null) { missed++; out.push(-99); } else out.push(w.s - at); }
+  out.sort((a, b) => a - b); return { times, missed, tenth: +out[times * .1 | 0].toFixed(1), middle: +out[times >> 1].toFixed(1), ninetieth: +out[times * .9 | 0].toFixed(1) }; }
+if (process.argv[1].endsWith('room.mjs')) { const W = world([{ id: 0, lat: ROOM[0], lon: ROOM[1] }], Q, { seed: 1 }); console.log(JSON.stringify(seconds()), JSON.stringify(W.truth(...ROOM))); }
