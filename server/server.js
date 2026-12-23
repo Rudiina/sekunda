@@ -6,19 +6,21 @@
 // Demo rooms (several phones on one table): POST /v1/room/join {code?,host?}   POST /v1/room/pick   GET /v1/room/state?code=&v= (long poll)
 // It also serves the website from ../public, so one address is enough.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { Rooms } from './rooms.js'; import { Store } from './store.js';
-import http from 'node:http'; import crypto from 'node:crypto'; import { Associator } from '../engine/associator.js'; import { dist, mmi, tS } from '../engine/physics.js';
+import http from 'node:http'; import crypto from 'node:crypto'; import { Network } from '../engine/network.js'; import { dist, mmi, tS } from '../engine/physics.js';
 const PUB = fileURLToPath(new URL('../public/', import.meta.url)), MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json' };
 const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
 export function createServer({ dir = null, now = () => Date.now() / 1000, perIp = 20, tick = 100, keys = null, ipHeader = null } = {}) {
-  const S = new Store(dir, keys), A = new Associator({ offlineAfter: 180 }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = 1, drill = null, seenEv = null; const rooms = new Rooms(now);
+  const S = new Store(dir, keys), A = new Network({ offlineAfter: 180 }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = 1, drill = null; const told = new Map(); const rooms = new Rooms(now);
   for (const d of S.devices.values()) A.register(d.id, d.lat, d.lon, d.seen || 0);
   const same = (a, b) => typeof a === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
   const sign = id => crypto.createHmac('sha256', S.keys.secret).update(id).digest('hex').slice(0, 32), good = (id, t) => typeof id === 'string' && /^[0-9a-f]{32}$/.test(t || '') && S.devices.has(id) && same(t, sign(id));
-  const active = () => { const t = now(); if (drill && t - drill.t0 < 90) return drill; return A.event && t - A.event.t0 < 120 ? A.event : null; };
-  const pub = e => e && { lat: +e.lat.toFixed(3), lon: +e.lon.toFixed(3), depth: e.depth, magnitude: +e.mag.toFixed(1), origin: e.t0, declared: e.declared, places: e.cells, measured: e.measured || 0, drill: !!e.drill };
-  const personal = d => { const e = active(); if (!e) return { v: version, event: null }; const km = dist(e.lat, e.lon, d.lat, d.lon), I = Math.max(mmi(e.mag, km, e.depth), e.drill ? 0 : A.nearby(d.lat, d.lon)); return { v: version, event: { ...pub(e), id: e.declared, km: Math.round(km), intensity: +I.toFixed(1), seconds: +(e.t0 + tS(km, e.depth) - now()).toFixed(2), alert: I >= A.alertMMI } }; };
+  const running = () => drill && now() - drill.t0 < 90 ? [drill] : A.events(now()), active = () => running().reduce((a, e) => !a || e.mag > a.mag ? e : a, null);
+  const pub = e => e && { lat: +e.lat.toFixed(3), lon: +e.lon.toFixed(3), depth: e.depth, magnitude: +e.mag.toFixed(1), origin: e.t0, declared: e.declared, places: e.cells, measured: e.measured || 0, loud: e.loud !== false, drill: !!e.drill };
+  // each device hears about the quake that will shake it most
+  const personal = d => { let b = null; const L = running(), near = L.length && !L[0].drill ? A.nearby(d.lat, d.lon) : 0; for (const e of L) { const km = dist(e.lat, e.lon, d.lat, d.lon), I = Math.max(mmi(e.mag, km, e.depth), km < 400 ? near : 0); if (!b || I > b.I) b = { e, km, I }; } if (!b) return { v: version, event: null };
+    const { e, km, I } = b; return { v: version, event: { ...pub(e), id: e.id ?? e.declared, km: Math.round(km), intensity: +I.toFixed(1), seconds: +(e.t0 + tS(km, e.depth) - now()).toFixed(2), alert: e.loud !== false && I >= A.alertMMI } }; };
   const publish = e => { version++; const m = `event: quake\ndata: ${JSON.stringify(pub(e))}\n\n`; for (const x of streams) x.write(m); for (const [f, d] of [...waits]) f(personal(d)); };
-  const check = e => { if (!e || (seenEv && seenEv.id === e.declared && (seenEv.updated === e.updated))) return; const fresh = seenEv?.id !== e.declared; seenEv = { id: e.declared, updated: e.updated }; if (fresh) S.events.push({}); S.events[S.events.length - 1] = { ...pub(e), delay: +(e.declared - e.t0).toFixed(1) }; S.save(); publish(e); };
+  const check = any => { if (!any) return; for (const e of A.events(now())) { const o = told.get(e.id); if (o && o.updated === e.updated) continue; const rec = o?.rec || {}; Object.assign(rec, pub(e), { delay: +(e.declared - e.t0).toFixed(1) }); if (!o) { S.events.push(rec); if (told.size > 200) told.delete(told.keys().next().value); } told.set(e.id, { updated: e.updated, rec }); S.save(); publish(e); } };
   const timer = tick ? setInterval(() => check(A.tick(now())), tick) : null; timer?.unref();
   // small networks see the new count at once; big ones wait for the next poll so one join does not wake everybody
   const recount = () => { if (waits.size < 50) for (const [f, d] of [...waits]) f(personal(d)); };
@@ -40,7 +42,7 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
       }
       if (q.method === 'POST' && /^\/v1\/(pick|grow|beat|leave)$/.test(url)) {
         const b = await body(q), t = now(); if (!good(b.id, b.token)) return out(401, { error: 'unknown device' }); const d = S.devices.get(b.id); d.seen = t; A.beat(d.id, t);
-        if (url === '/v1/leave') { S.devices.delete(d.id); A.devices.delete(d.id); S.save(); recount(); return out(200, { ok: true }); }
+        if (url === '/v1/leave') { S.devices.delete(d.id); A.drop(d.id); S.save(); recount(); return out(200, { ok: true }); }
         if (url === '/v1/beat') { for (const k of ['noise', 'bad', 'up', 'rssi', 'trips']) if (typeof b[k] === 'number' && isFinite(b[k])) d[k] = b[k]; S.save(); return out(200, { ok: true, online: online() }); }
         if (url === '/v1/grow') { if (!num(b.max, 1e-4, 4)) return out(400, { error: 'bad value' }); check(A.grow(d.id, b.max, t)); return out(200, { ok: true }); }
         if (num(b.ago, 0, 15)) b.t = t - b.ago;              // devices send 'seconds ago', so their clocks do not matter
@@ -54,15 +56,15 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
       if (/^\/v1\/(admin|drill|remove)$/.test(url)) {
         if (!same(q.headers['x-admin'], S.keys.admin)) return out(401, { error: 'wrong admin key' }); const t = now();
         if (url === '/v1/admin') return out(200, { now: t, up: t - born, picks, online: online(), offlineAfter: A.offlineAfter, event: pub(active()), rejected: A.rejected, events: S.events.slice(-30).reverse(), devices: [...S.devices.values()].map(({ id, kind, name, lat, lon, seen, since, pick, reports, noise, bad, rssi, trips, up }) => ({ id, kind, name, lat, lon, ago: t - seen, since, pickAgo: pick ? t - pick : null, reports: reports || 0, noise, bad, rssi, trips, up })) });
-        const b = await body(q); if (url === '/v1/remove') { const had = S.devices.delete(b.id); A.devices.delete(b.id); S.save(); return out(had ? 200 : 404, { ok: had }); }
+        const b = await body(q); if (url === '/v1/remove') { const had = S.devices.delete(b.id); A.drop(b.id); S.save(); return out(had ? 200 : 404, { ok: had }); }
         if (!num(b.lat, -90, 90) || !num(b.lon, -180, 180) || !num(b.mag, 4, 9)) return out(400, { error: 'bad drill' }); drill = { lat: b.lat, lon: b.lon, mag: b.mag, depth: 10, t0: t - 4, declared: t, updated: t, cells: 0, drill: true }; publish(drill); return out(200, { ok: true });
       }
       if (q.method === 'POST' && url === '/v1/room/join') { const b = await body(q), o = rooms.join(b.code, !!b.host); return out(o ? 200 : 404, o || { error: 'no such room' }); }
       if (q.method === 'POST' && url === '/v1/room/pick') { const b = await body(q); return rooms.pick(b) ? out(200, { ok: true }) : out(400, { error: 'bad pick' }); }
       if (url === '/v1/room/state') { const p = new URL(q.url, 'http://x').searchParams, w = rooms.wait(p.get('code'), +p.get('v') || 0, p.get('id'), o => out(o ? 200 : 404, o || { error: 'no such room' })); r.on('close', w); return; }
       if (url === '/v1/stream') { r.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'access-control-allow-origin': '*' }); r.write(': listening\n\n'); streams.add(r); q.on('close', () => streams.delete(r)); return; }
-      if (url === '/v1/status') return out(200, { devices: S.devices.size, online: online(), picks, listeners: streams.size, event: pub(active()) });
-      if (url === '/v1/alert.cap') { const e = pub(active()); if (!e) return out(404, { error: 'no active event' }); const iso = s => new Date(s * 1000).toISOString().slice(0, 19) + '-00:00';
+      if (url === '/v1/status') return out(200, { devices: S.devices.size, online: online(), picks, listeners: streams.size, event: pub(active()), events: running().map(pub) });
+      if (url === '/v1/alert.cap') { const e = pub(active()); if (!e || !e.loud) return out(404, { error: 'no active event' }); const iso = s => new Date(s * 1000).toISOString().slice(0, 19) + '-00:00';
         return out(200, `<?xml version="1.0" encoding="UTF-8"?>\n<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>sekunda-${Math.round(e.declared * 1000)}</identifier><sender>sekunda</sender><sent>${iso(e.declared)}</sent><status>${e.drill ? 'Exercise' : 'Test'}</status><msgType>Alert</msgType><scope>Public</scope><info><category>Geo</category><event>Earthquake</event><responseType>Shelter</responseType><urgency>Immediate</urgency><severity>${e.magnitude >= 6 ? 'Severe' : 'Moderate'}</severity><certainty>Likely</certainty><headline>Earthquake M${e.magnitude}: drop, cover, hold on</headline><area><areaDesc>Predicted shaking area</areaDesc><circle>${e.lat},${e.lon} ${Math.round(10 ** (.45 * e.magnitude - .9))}</circle></area></info></alert>`, 'application/cap+xml'); }
       if (q.method === 'GET' && !url.startsWith('/v1/')) {
         const f = path.join(PUB, url === '/' ? 'index.html' : path.normalize(decodeURIComponent(url))), type = MIME[path.extname(f).slice(1)];

@@ -1,12 +1,13 @@
 {
- "name": "sekunda",
- "version": "1.0.0",
- "type": "module",
- "description": "Open earthquake early warning from phones and cheap sensors",
- "license": "MIT",
- "scripts": {
-  "start": "node server/server.js",
-  "test": "node --test test/*.test.js",
-  "harsh": "sh test/harsh-all.sh && node test/harsh-extra.js"
- }
+  "name": "sekunda",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Open earthquake early warning from phones and cheap sensors",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test test/*.test.js",
+    "harsh": "sh test/harsh-all.sh && node test/harsh-extra.js",
+    "bench": "node bench/run.js"
+  }
 }
