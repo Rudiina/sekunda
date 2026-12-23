@@ -94,7 +94,7 @@ const FIXED = { silence: .1, habits: true, trial: 7 };      // the first 7 days 
 class Associator {
   constructor({ minCells = 6, tol = .5, agree = .3, sure = 1.3, window = 40, hold = 120, alertMMI = 4, offlineAfter = 900, shuffles = 0, luck = .05, silence = 0, habits = false, trial = 0 } = {}) {
     Object.assign(this, { minCells, tol, agree, sure, window, hold, alertMMI, offlineAfter, shuffles, luck, silence, habits, trial }); this.devices = new Map(); this.picks = new Map(); this.event = null; this.rejected = null; this.tried = -Infinity; this.dirty = false; }
-  register(id, lat, lon, seen = Infinity, { born, diary } = {}) { this.devices.set(id, { lat, lon, seen, cell: cell(lat, lon), born, diary: diary && new Map(diary) }); }
+  register(id, lat, lon, seen = Infinity, { born, diary, fixed } = {}) { this.devices.set(id, { lat, lon, seen, cell: cell(lat, lon), born, fixed, diary: diary && new Map(diary) }); }
   // how many of n phones must agree: the share asked for, plus a margin so that a few lucky phones in a small sample are not enough
   enough(n) { return this.agree * n + this.sure * Math.sqrt(n * this.agree * (1 - this.agree)); }
   beat(id, now) { const d = this.devices.get(id); if (d) d.seen = now; }              // "still here": silent devices must not count as disagreeing
@@ -103,8 +103,8 @@ class Associator {
     if (d.seen < now) d.seen = now;
     if (this.event && now - this.event.t0 > this.hold) { this.event = null; this.obs = null; for (const [k, q] of this.picks) if (now - q.t > 6) this.picks.delete(k); }
     if (now - (this.swept ?? -1e9) > .5) { this.swept = now; for (const [k, q] of this.picks) if (now - q.t > (this.event ? 120 : this.window)) this.picks.delete(k); }
-    if (this.habits) this.learn(d, p.t);
-    if (this.trial && now - (d.born ?? -Infinity) < this.trial * 86400) return null;
+    if (this.habits || d.fixed) this.learn(d, p.t);
+    if (this.onTrial(d, now)) return null;
     const old = this.picks.get(p.id); if (old && this.event && old.t > this.event.t0) return this.event;      // during a quake the first report counts, echoes do not
     this.picks.set(p.id, { id: p.id, t: p.t, peak: p.peak, lat: d.lat, lon: d.lon, cell: d.cell }); this.dirty = true;
     return this.tick(now);
@@ -145,8 +145,9 @@ class Associator {
     for (const [id, d] of this.devices) { if (now - d.seen > this.offlineAfter || this.trial && now - (d.born ?? -Infinity) < this.trial * 86400 || Math.abs(d.lat - best.lat) * KM > reach) continue; const km = dist(best.lat, best.lon, d.lat, d.lon); if (km > reach || t0 + tP(km, z) > now - 1.6) continue; live++;
       const q = this.picks.get(id); if (q && (Math.abs(q.t - t0 - tP(km, z)) < this.tol * 1.5 + .01 * km || Math.abs(q.t - t0 - tS(km, z)) < 1.2)) hit++; }
     const agree = live ? hit / live : 0; if (!live || (nP >= this.minCells ? hit < this.enough(live) : agree < .6)) return no('neighbours disagree');   // a small network may decide with 4 places, but then most sensors must agree
-    if (this.silence && !this.event?.loud && this.noisy(best.lat, best.lon, t0, Math.max(25, med(inl.map(q => q[1]), .95)), nP)) return no('it was shaking before');
-    const bell = this.habits && !this.event?.loud && this.usual(inl.map(q => q[0])); P.b0 = b0;
+    const wall = !this.event?.loud && this.wall(inl.map(q => q[0]));
+    if ((this.silence || wall) && !this.event?.loud && this.noisy(best.lat, best.lon, t0, Math.max(25, med(inl.map(q => q[1]), .95)), nP)) return no('it was shaking before');
+    const bell = wall && this.usual(inl.map(q => q[0])); P.b0 = b0;
     if (bell && (nP / after < .8 || nP < 10 || med(rs) > .22 || this.lucky(P, best.score, 99, .01))) return no('the usual time for shaking here');
     if (this.shuffles && !this.event?.loud && this.lucky(P, best.score)) return no('could be luck');
     this.rejected = null; this.event = { ...this.event, lat: best.lat, lon: best.lon, depth: z, t0, cells: nP, fit: nP / after, agree, loud: true, updated: now, declared: this.event?.declared ?? now }; this.size(now); return this.event;
@@ -170,11 +171,14 @@ class Associator {
   // A school bell rings at the same time every day, an earthquake does not. Every device keeps a small diary: in which half minutes of the day it
   // shook, on which days. Three days within the last ten make a habit. Habits do not silence anything, they only make the proof stricter.
   learn(d, t) { const day = Math.floor(t / 86400), slot = Math.floor(t % 86400 / 30), h = d.diary ??= new Map(), l = h.get(slot) || []; if (l.at(-1) !== day) { l.push(day); if (l.length > 10) l.shift(); h.set(slot, l); } if (h.size > 400) for (const [k, v] of h) if (day - v.at(-1) > 10) h.delete(k); }
+  onTrial(d, now) { const days = this.trial || (d.fixed ? FIXED.trial : 0); return days > 0 && now - (d.born ?? -Infinity) < days * 86400; }
+  // the stricter rules for fixed devices apply when at least half of the devices behind a quake are fixed
+  wall(list) { return this.habits || list.filter(p => this.devices.get(p.id)?.fixed).length >= list.length / 2; }
   habit(d, t) { if (!d?.diary) return false; const day = Math.floor(t / 86400), slot = Math.floor(t % 86400 / 30), seen = new Set(); for (const s of [slot - 1, slot, slot + 1]) for (const x of d.diary.get((s + 2880) % 2880) || []) if (x < day && day - x <= 10) seen.add(x); return seen.size >= 3; }
   usual(list) { let n = 0; for (const p of list) if (this.habit(this.devices.get(p.id), p.t)) n++; return n >= list.length * .3; }
   // An earthquake comes out of silence. Reports in the 20 seconds before it began, near the places that felt it, say that something else was going on.
-  noisy(lat, lon, t0, reach, places) { let n = 0; const seen = new Set(), k = KM * Math.cos(lat * Math.PI / 180); for (const p of this.picks.values()) { const y = (p.lat - lat) * KM, x = (p.lon - lon) * k, h = Math.sqrt(x * x + y * y); if (h < reach && p.t < t0 + h / VP - .9 && p.t > t0 - 20 && !seen.has(p.cell)) { seen.add(p.cell); n++; } } if (n <= 1 + this.silence * places) return false;
-    let on = 0; for (const d of this.devices.values()) { const y = (d.lat - lat) * KM, x = (d.lon - lon) * k; if (x * x + y * y < reach * reach && t0 - d.seen < this.offlineAfter) on++; } return n > 1 + this.silence * places + on * 20 / 3600; }      // many phones always make a few false reports: about one an hour each
+  noisy(lat, lon, t0, reach, places) { const silence = this.silence || FIXED.silence; let n = 0; const seen = new Set(), k = KM * Math.cos(lat * Math.PI / 180); for (const p of this.picks.values()) { const y = (p.lat - lat) * KM, x = (p.lon - lon) * k, h = Math.sqrt(x * x + y * y); if (h < reach && p.t < t0 + h / VP - .9 && p.t > t0 - 20 && !seen.has(p.cell)) { seen.add(p.cell); n++; } } if (n <= 1 + silence * places) return false;
+    let on = 0; for (const d of this.devices.values()) { const y = (d.lat - lat) * KM, x = (d.lon - lon) * k; if (x * x + y * y < reach * reach && t0 - d.seen < this.offlineAfter) on++; } return n > 1 + silence * places + on * 20 / 3600; }      // many phones always make a few false reports: about one an hour each
   // The shuffle test. School bells, power cuts and football goals shake many phones within seconds, and with enough reports some always look
   // like a wave by luck. So the same times are dealt out again to the same places at random. A real wave falls apart when shuffled, luck does not.
   lucky(P, score, shuffles = this.shuffles, luck = this.luck) {
@@ -197,8 +201,8 @@ class Associator {
     let live = 0, hit = 0; const reach = med(hs, .75); for (const [id, d] of this.devices) { if (now - d.seen > this.offlineAfter || this.trial && now - (d.born ?? -Infinity) < this.trial * 86400 || Math.abs(d.lat - lat) * KM > reach) continue; const dy = (d.lat - lat) * KM, dx = (d.lon - lon) * k, h = Math.sqrt(dx * dx + dy * dy + 100); if (h > reach || t0 + h / VS > now - 1.6) continue; live++; const q = this.picks.get(id); if (q && Math.min(Math.abs(q.t - t0 - h / VP), Math.abs(q.t - t0 - h / VS)) < .8 + .012 * h) hit++; }
     // phones that barely felt it cannot all agree, phones that say it was strong must: the weaker the reports, the fewer are needed
     const agree = live ? hit / live : 0, need = Math.max(.1, Math.min(this.agree, .1 + (med(strong) - 1.5) * .1)); if (live < 10 || agree < need) return no('neighbours disagree');
-    if (this.silence && this.noisy(lat, lon, t0, Math.max(25, med(hs, .95)), inl.length)) return no('it was shaking before');
-    if (this.habits && this.usual(inl.map(q => q[0]))) return no('the usual time for shaking here');
+    const wall = this.wall(inl.map(q => q[0])); if ((this.silence || wall) && this.noisy(lat, lon, t0, Math.max(25, med(hs, .95)), inl.length)) return no('it was shaking before');
+    if (wall && this.usual(inl.map(q => q[0]))) return no('the usual time for shaking here');
     this.rejected = null; this.event = { lat, lon, depth: 10, t0, cells: inl.length, fit: inl.length / after, agree, loud: hit >= this.enough(live), updated: now, declared: this.event?.declared ?? now }; this.size(now); return this.event;
   }
   size(now) {                                     // magnitude: from early P peaks at first, from real shaking as soon as it is measured

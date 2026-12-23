@@ -1,12 +1,12 @@
 // Bundles the real engine into one classic script, so the site runs exactly the code that is tested.
-import fs from 'node:fs'; import vm from 'node:vm'; const r = f => fs.readFileSync(new URL('../engine/' + f, import.meta.url), 'utf8');
+import fs from 'node:fs'; import { schoolList } from '../study/schools/names.js'; import vm from 'node:vm'; const r = f => fs.readFileSync(new URL('../engine/' + f, import.meta.url), 'utf8');
 const src = ['net.js', 'physics.js', 'detector.js', 'associator.js', 'sim.js', 'harsh.js'].map(f => r(f).replace(/^import .*$/gm, '').replace(/export (class|function|const)/g, '$1')
   .replace(/const D = Math\.PI \/ 180;/, 'const RAD = Math.PI / 180;').replace(f === 'physics.js' ? /\* D\b/g : /(?!)/, '* RAD')).join('\n');
 fs.writeFileSync(new URL('./engine.js', import.meta.url), `const SK=(()=>{${src}\nreturn{world,infer,prob,Detector,Associator,FIXED,phones,quake,rng,gauss,dist,tP,tS,mmi,pga};})();\n`);
 fs.copyFileSync(new URL('../bench/results.json', import.meta.url), new URL('./data/bench.json', import.meta.url)); fs.copyFileSync(new URL('../study/history.json', import.meta.url), new URL('./data/history.json', import.meta.url));
 for (const f of ['model.json', 'cities.json']) fs.copyFileSync(new URL('../engine/' + f, import.meta.url), new URL('./data/' + f, import.meta.url));
 { const { schools, source } = JSON.parse(fs.readFileSync(new URL('../study/schools/schools.json', import.meta.url), 'utf8')), { S, fifty } = await import('../study/schools/bell.mjs'), R = JSON.parse(fs.readFileSync(new URL('../study/schools/result.json', import.meta.url), 'utf8'));
-  fs.writeFileSync(new URL('./data/schools.json', import.meta.url), JSON.stringify({ source, schools: S.map(s => [s.name, s.lat, s.lon, s.town, s.pupils]), phones: fifty.map(p => S.indexOf(p)), result: R })); }
+  fs.writeFileSync(new URL('./data/schools.json', import.meta.url), JSON.stringify({ source, schools: S.map(s => [s.name, s.lat, s.lon, s.town, s.pupils]), phones: fifty.map(p => S.indexOf(p)), list: schoolList(schools), result: R })); }
 // index.html is a fragment for claude.ai; public/ is the complete site for any static host (Netlify, GitHub Pages).
 const here = p => new URL(p, import.meta.url); fs.rmSync(here('../public'), { recursive: true, force: true }); fs.mkdirSync(here('../public'));
 for (const f of ['app.js', 'i18n.js', 'engine.js', 'three.min.js', 'topojson-client.min.js', 'qrcode.js', 'live.js', 'join.js', 'ops.js', 'research.js', 'home.js', 'schools.js', 'film.mp4', 'film.jpg', 'share.jpg', 'schools.jpg', 'Sekunda-report.pdf']) fs.copyFileSync(here(f), here('../public/' + f)); fs.cpSync(here('data'), here('../public/data'), { recursive: true });

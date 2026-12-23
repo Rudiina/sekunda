@@ -17,7 +17,7 @@ Earthquake early warning from phones and cheap sensors. Research prototype by Ru
 | 50 schools, one phone each | 84% | 44% |
 | 50 schools on a bad day, a third of the phones offline | 78% | 37% |
 
-**The school bell.** Bells and breaks shake phones in many schools at once. The normal engine raised a false alarm in 379 of 1,800 simulated bells. With two extra checks it raised none, and found the same share of earthquakes: every phone keeps a diary of the times when its school usually shakes, and an earthquake has to come out of silence (`FIXED` in `engine/associator.js`). A new phone only listens for 7 days. Start the server with `SEKUNDA_FIXED=1` for such a network. Study: `study/schools`.
+**The school bell.** Bells and breaks shake phones in many schools at once. The normal engine raised a false alarm in 379 of 1,800 simulated bells. With two extra checks it raised none, and found the same share of earthquakes: every phone keeps a diary of the times when its school usually shakes, and an earthquake has to come out of silence (`FIXED` in `engine/associator.js`). A new phone only listens for 7 days. The rules follow the device: whoever joins by typing a school name, on the web or in the Android app, gets them, and all other phones work as before. The diary is kept on the server, so a school network needs a server with a disk. Render's free plan has none. Study: `study/schools`.
 
 No school takes part yet. If the earthquake starts right under the city, as in 1963, almost nobody gets 3 seconds. We also tried to find the ten best places for sensors. That was no better than ten in the city, so it is not used.
 
@@ -55,7 +55,7 @@ Every change is built and tested on a virtual phone: a recorded earthquake is pl
 
 ## Test it
 ```
-npm test          # 31 tests, needs a C compiler
+npm test          # 33 tests, needs a C compiler
 npm run bench     # the exam for all methods, about 10 minutes
 npm run harsh     # the harsh simulation, about 5 minutes
 ```

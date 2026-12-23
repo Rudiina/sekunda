@@ -44,12 +44,12 @@ public class MainActivity extends Activity {
   private LinearLayout column() { LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); return l; }
   private void field(EditText e, int label) { TextView t = Ui.text(this, getString(label), 14, R.color.mute, false); e.setId(View.generateViewId()); t.setLabelFor(e.getId()); setup.addView(t, Ui.gap(this, 22)); e.setTextSize(17); e.setSingleLine(true); e.setTextColor(getColor(R.color.ink)); int p = Ui.dp(this, 14); e.setPadding(p, p, p, p); e.setBackground(Ui.box(this, 0xFF131518, getColor(R.color.line))); setup.addView(e, Ui.gap(this, 6)); }
   private void load() {
-    ArrayList<String> names = new ArrayList<>(); try (java.io.InputStream s = getAssets().open("cities.tsv")) { for (String l : Detector.read(s).split("\n")) { String[] c = l.split("\t"); if (c.length == 3 && !cities.containsKey(c[0].toLowerCase(Locale.ROOT))) { cities.put(c[0].toLowerCase(Locale.ROOT), c); names.add(c[0]); } } } catch (IOException e) { throw new IllegalStateException(e); }
+    ArrayList<String> names = new ArrayList<>(); try (java.io.InputStream s = getAssets().open("cities.tsv")) { for (String l : Detector.read(s).split("\n")) { String[] c = l.split("\t"); if (c.length >= 3 && !cities.containsKey(c[0].toLowerCase(Locale.ROOT))) { cities.put(c[0].toLowerCase(Locale.ROOT), c); names.add(c[0]); } } } catch (IOException e) { throw new IllegalStateException(e); }
     city.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, names));
   }
   private void begin(String s, String c) {
     String url = Net.clean(s); String[] at = cities.get(c.trim().toLowerCase(Locale.ROOT)); if (url == null) { error.setText(R.string.bad_server); return; } if (at == null) { error.setText(R.string.bad_city); return; } error.setText("");
-    pref.edit().putString("server", url).putString("city", at[0]).putString("lat", at[1]).putString("lon", at[2]).putBoolean("on", true).remove("id").remove("token").apply();
+    pref.edit().putString("server", url).putString("city", at[0]).putString("lat", at[1]).putString("lon", at[2]).putBoolean("school", at.length > 3).putBoolean("on", true).remove("id").remove("token").apply();
     if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1); ListenService.start(this); show();
   }
   @Override protected void onResume() { super.onResume(); visible = true; tick(); }
@@ -57,7 +57,7 @@ public class MainActivity extends Activity {
   private void tick() { if (!visible) return; show(); live.postDelayed(this::tick, 500); }
   private void show() {
     boolean on = pref.getBoolean("on", false); setup.setVisibility(on ? View.GONE : View.VISIBLE); live.setVisibility(on ? View.VISIBLE : View.GONE); if (!on) return;
-    state.setText(ListenService.status); online.setText(ListenService.online > 0 ? getString(R.string.online, ListenService.online) : ""); hint.setText(ListenService.status == R.string.s_plug ? getString(R.string.unplugged) : "");
+    state.setText(ListenService.status); online.setText(ListenService.online > 0 ? getString(R.string.online, ListenService.online) : ""); hint.setText(ListenService.status == R.string.s_plug ? getString(R.string.unplugged) : ListenService.trial > 0 ? getString(R.string.trial, 8 - ListenService.trial) : "");
     NotificationManager m = getSystemService(NotificationManager.class); boolean notes = m.areNotificationsEnabled(), full = Build.VERSION.SDK_INT < 34 || m.canUseFullScreenIntent(); fix.setVisibility(notes && full ? View.GONE : View.VISIBLE); fix.setText(notes ? R.string.fix_full : R.string.fix_note);
     fix.setOnClickListener(v -> startActivity(notes && Build.VERSION.SDK_INT >= 34 ? new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName())) : new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())));
   }

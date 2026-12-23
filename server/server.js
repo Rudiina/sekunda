@@ -8,11 +8,12 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { Rooms } from './rooms.js'; import { Store } from './store.js';
 import http from 'node:http'; import zlib from 'node:zlib'; import crypto from 'node:crypto'; import { Network } from '../engine/network.js'; import { FIXED } from '../engine/associator.js'; import { dist, mmi, tS } from '../engine/physics.js';
 const PUB = fileURLToPath(new URL('../public/', import.meta.url)), MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', pdf: 'application/pdf', jpg: 'image/jpeg' };
+const past = d => d.kind === 'school' ? { fixed: true, born: d.since, diary: d.diary } : undefined, trial = (d, t) => d.kind === 'school' ? Math.max(0, Math.ceil(FIXED.trial - (t - d.since) / 86400)) : 0;      // a phone on a school wall listens for a week before it has a vote
 const packed = new Map(), num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
-export function createServer({ dir = null, now = () => Date.now() / 1000, perIp = 150, tick = 100, keys = null, ipHeader = null, fixed = false } = {}) {
-  const S = new Store(dir, keys), A = new Network({ offlineAfter: 180, ...(fixed ? FIXED : {}) }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = Math.floor(born * 1000), drill = null; const told = new Map(); const rooms = new Rooms(now);
-  for (const d of S.devices.values()) A.register(d.id, d.lat, d.lon, d.seen || 0, fixed ? { born: d.since, diary: d.diary } : undefined);
-  if (fixed) S.before = () => { for (const d of S.devices.values()) d.diary = A.diary(d.id); };      // what the devices learned about their school survives a restart
+export function createServer({ dir = null, now = () => Date.now() / 1000, perIp = 150, tick = 100, keys = null, ipHeader = null } = {}) {
+  const S = new Store(dir, keys), A = new Network({ offlineAfter: 180 }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = Math.floor(born * 1000), drill = null; const told = new Map(); const rooms = new Rooms(now);
+  for (const d of S.devices.values()) A.register(d.id, d.lat, d.lon, d.seen || 0, past(d));
+  S.before = () => { for (const d of S.devices.values()) if (d.kind === 'school') d.diary = A.diary(d.id); };      // what the devices learned about their school survives a restart
   // after a restart in the middle of a quake the warning goes on
   for (const e of S.events) if (e.id && born - e.origin < 120) { A.restore({ id: e.id, lat: e.lat, lon: e.lon, depth: e.depth, mag: e.magnitude, t0: e.origin, declared: e.declared, updated: e.declared, cells: e.places, measured: e.measured, loud: e.loud }); told.set(e.id, { updated: e.declared, rec: e }); }
   const same = (a, b) => typeof a === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -41,8 +42,8 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
       if (q.method === 'POST' && url === '/v1/register') {
         const b = await body(q), ip = net(ipOf(q)); if (!num(b.lat, -90, 90) || !num(b.lon, -180, 180)) return out(400, { error: 'bad position' });
         newDay(); const n = (ips.get(ip) || 0) + 1; if (n > perIp || S.devices.size >= 50000) return out(429, { error: 'too many devices from this address' }); ips.set(ip, n);
-        const node = b.kind === 'node', k = node ? 1000 : 100, d = { id: crypto.randomUUID(), kind: node ? 'node' : 'phone', name: node && typeof b.name === 'string' ? b.name.slice(0, 40) : '', lat: Math.round(b.lat * k) / k, lon: Math.round(b.lon * k) / k, since: now(), seen: now() };   // phones: position kept to about 1 km, for privacy
-        S.devices.set(d.id, d); A.register(d.id, d.lat, d.lon, d.seen, fixed ? { born: d.since } : undefined); S.save(); recount(); return out(200, { id: d.id, token: sign(d.id) });
+        const node = b.kind === 'node', school = b.kind === 'school', k = node || school ? 1000 : 100, d = { id: crypto.randomUUID(), kind: node ? 'node' : school ? 'school' : 'phone', name: (node || school) && typeof b.name === 'string' ? b.name.slice(0, 60) : '', lat: Math.round(b.lat * k) / k, lon: Math.round(b.lon * k) / k, since: now(), seen: now() };   // phones: position kept to about 1 km, for privacy
+        S.devices.set(d.id, d); A.register(d.id, d.lat, d.lon, d.seen, past(d)); S.save(); recount(); return out(200, { id: d.id, token: sign(d.id) });
       }
       if (q.method === 'POST' && /^\/v1\/(pick|grow|beat|leave)$/.test(url)) {
         const b = await body(q), t = now(); if (!good(b.id, b.token)) return out(401, { error: 'unknown device' }); const d = S.devices.get(b.id); d.seen = t; A.beat(d.id, t);
@@ -55,7 +56,7 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
       }
       if (url === '/v1/poll') {                              // answers at once when something changed, otherwise holds for up to 20 s; doubles as the 'still here' signal
         const p = new URL(q.url, 'http://x').searchParams, d = S.devices.get(p.get('id')); if (!good(p.get('id'), p.get('token'))) return out(401, { error: 'unknown device' }); d.seen = now(); A.beat(d.id, d.seen);
-        if (+p.get('v') !== version) return out(200, { ...personal(d), online: online() }); const f = o => { clearTimeout(k); waits.delete(f); out(200, { ...o, online: online() }); }, k = setTimeout(() => f(personal(d)), 20000); waits.set(f, d); r.on('close', () => { clearTimeout(k); waits.delete(f); }); return;
+        if (+p.get('v') !== version) return out(200, { ...personal(d), online: online(), trial: trial(d, d.seen) }); const f = o => { clearTimeout(k); waits.delete(f); out(200, { ...o, online: online(), trial: trial(d, now()) }); }, k = setTimeout(() => f(personal(d)), 20000); waits.set(f, d); r.on('close', () => { clearTimeout(k); waits.delete(f); }); return;
       }
       if (/^\/v1\/(admin|drill|remove)$/.test(url)) {
         if (!same(q.headers['x-admin'], S.keys.admin)) return out(401, { error: 'wrong admin key' }); const t = now();
@@ -80,7 +81,7 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
   srv.engine = A; srv.rooms = rooms; srv.store = S; srv.adminKey = S.keys.admin; srv.on('close', () => { rooms.stop(); clearInterval(timer); S.flush(); }); return srv;
 }
 if (process.argv[1]?.endsWith('server.js')) {
-  const p = +process.env.PORT || 8080, srv = createServer({ dir: process.env.SEKUNDA_DATA || fileURLToPath(new URL('../data/', import.meta.url)), ipHeader: process.env.SEKUNDA_IP_HEADER?.toLowerCase(), fixed: process.env.SEKUNDA_FIXED === '1', keys: { secret: process.env.SEKUNDA_SECRET, admin: process.env.SEKUNDA_ADMIN } });
+  const p = +process.env.PORT || 8080, srv = createServer({ dir: process.env.SEKUNDA_DATA || fileURLToPath(new URL('../data/', import.meta.url)), ipHeader: process.env.SEKUNDA_IP_HEADER?.toLowerCase(), keys: { secret: process.env.SEKUNDA_SECRET, admin: process.env.SEKUNDA_ADMIN } });
   srv.listen(p, () => console.log(`Sekunda is running.\n  Website         http://localhost:${p}\n  Operator page   http://localhost:${p}/ops.html${process.env.SEKUNDA_ADMIN ? '   (admin key from your settings)' : '#' + srv.adminKey + '   (keep this link private)'}\nPhones need https. In a second terminal: npx cloudflared tunnel --url http://localhost:${p}`));
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { srv.store.flush(); process.exit(0); });
 }

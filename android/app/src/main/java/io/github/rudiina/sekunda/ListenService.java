@@ -39,7 +39,7 @@ public class ListenService extends Service implements SensorEventListener {
   static final String TAG = "Sekunda", RUN = "run", ALERT = "alert", WEAK = "weak", STOP = "stop";
   static final class Quake { double id, magnitude; int km; boolean alert, drill; long arrives; }      // arrives: on this phone's own clock
 
-  static volatile int status = R.string.s_settling, online = 0; static volatile boolean running = false; static volatile Quake quake;
+  static volatile int status = R.string.s_settling, online = 0; static volatile int trial;   // days a school phone still has to learn static volatile boolean running = false; static volatile Quake quake;
 
   private SharedPreferences pref; private SensorManager sensors; private Sensor accel; private HandlerThread measure, talk; private Handler measuring, talking; private Thread poll;
   private PowerManager.WakeLock wake; private WifiManager.WifiLock wifi; private Detector det; private volatile boolean stop = false, charging = false, offline = false; private int shown = 0; private double told = 0;
@@ -104,9 +104,9 @@ public class ListenService extends Service implements SensorEventListener {
     long v = 0, wait = 1500;
     while (!stop) try {
       JSONObject o = me();
-      if (o == null) { JSONObject r = Net.call(server(), "register", new JSONObject().put("kind", "phone").put("lat", Double.parseDouble(pref.getString("lat", "0"))).put("lon", Double.parseDouble(pref.getString("lon", "0"))), 8000); pref.edit().putString("id", r.getString("id")).putString("token", r.getString("token")).apply(); Log.i(TAG, "registered"); v = 0; continue; }
+      if (o == null) { JSONObject r = Net.call(server(), "register", new JSONObject().put("kind", pref.getBoolean("school", false) ? "school" : "phone").put("name", pref.getBoolean("school", false) ? pref.getString("city", "") : "").put("lat", Double.parseDouble(pref.getString("lat", "0"))).put("lon", Double.parseDouble(pref.getString("lon", "0"))), 8000); pref.edit().putString("id", r.getString("id")).putString("token", r.getString("token")).apply(); Log.i(TAG, "registered"); v = 0; continue; }
       JSONObject s = Net.call(server(), "poll?id=" + o.getString("id") + "&token=" + o.getString("token") + "&v=" + v, null, 30000);
-      if (stop) return; v = s.getLong("v"); online = s.optInt("online"); wait = 1500; if (offline) offline = false; if (!s.isNull("event")) onQuake(s.getJSONObject("event")); refresh();
+      if (stop) return; v = s.getLong("v"); online = s.optInt("online"); trial = s.optInt("trial"); wait = 1500; if (offline) offline = false; if (!s.isNull("event")) onQuake(s.getJSONObject("event")); refresh();
     } catch (Net.Refused e) { if (e.code == 401 && !stop) pref.edit().remove("id").remove("token").apply(); pause(e.code == 401 ? 500 : 10000); }
       catch (IOException | JSONException | RuntimeException e) { if (stop) return; offline = true; Log.w(TAG, "offline: " + e); refresh(); pause(wait); wait = Math.min(20000, wait * 2); v = 0; }
   }

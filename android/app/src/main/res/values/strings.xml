@@ -2,7 +2,8 @@
   <string name="intro">Put your phone to work tonight</string>
   <string name="lead">Leave it charging on a table. It listens with the screen off and warns you when the network confirms an earthquake.</string>
   <string name="server">Server address</string>
-  <string name="city">Your city</string>
+  <string name="city">Your city or school</string>
+  <string name="trial">Learning the school bells, day %1$d of 7. It can warn you, but it has no vote yet.</string>
   <string name="start">Start listening</string>
   <string name="stop">Stop and leave the network</string>
   <string name="privacy">Only the position of your city is sent, never your exact place. Raw motion stays on the phone. This is a research prototype, not an official warning service.</string>

@@ -2,7 +2,8 @@
   <string name="intro">Vëre telefonin në punë sonte</string>
   <string name="lead">Lëre duke u karikuar mbi tavolinë. Dëgjon me ekran të fikur dhe të paralajmëron kur rrjeti konfirmon një tërmet.</string>
   <string name="server">Adresa e serverit</string>
-  <string name="city">Qyteti yt</string>
+  <string name="city">Qyteti ose shkolla jote</string>
+  <string name="trial">Po mëson zilet e shkollës, dita %1$d nga 7. Të paralajmëron, por ende nuk voton.</string>
   <string name="start">Fillo dëgjimin</string>
   <string name="stop">Ndalo dhe largohu nga rrjeti</string>
   <string name="privacy">Dërgohet vetëm pozicioni i qytetit, kurrë vendi yt i saktë. Lëvizja e papërpunuar mbetet në telefon. Ky është prototip kërkimor, jo shërbim zyrtar.</string>
