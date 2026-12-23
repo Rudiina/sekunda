@@ -17,7 +17,9 @@ try {
   adb('shell', 'input', 'keyevent', '223'); await sleep(3000); assert.match(adb('shell', 'dumpsys', 'power'), /mWakefulness=(Asleep|Dozing)/); console.log('OK  screen is off');
   const quakes = recordings.filter(r => r.kind === 'quake'); for (let i = 0; i < 6 && !(await admin()).picks; i++) { await sleep(13000); const b = shakes(); await play(quakes[i % quakes.length]); await sleep(3000); console.log(`    played earthquake recording ${i + 1}: phone noticed ${shakes() - b} shake(s), server has ${(await admin()).picks} report(s)`); }
   assert.ok((await admin()).picks > 0, 'the app never reported the recorded earthquake'); console.log('OK  real earthquake recording reported with the screen off');
-  await sleep(13000); const before = (await admin()).picks; await play(recordings.find(r => r.kind === 'walk')); await sleep(3000); assert.equal((await admin()).picks, before); console.log('OK  walking was not reported');
+  const lines = () => (log().match(/shake peak.*/g) || []); await sleep(16000); const before = (await admin()).picks; let seen = lines().length;
+  for (const k of ['walk', 'stairs', 'walk', 'stairs', 'walk']) { await play(recordings.find(r => r.kind === k)); await sleep(16000); const l = lines(); console.log(`    ${k}: ${l.slice(seen).join(' | ') || 'not even noticed'}`); seen = l.length; }      // after 10 still seconds the phone hears again, so these are heard, not slept through
+  assert.equal((await admin()).picks, before); console.log('OK  walking and stairs were not reported');
   assert.ok(!/warning alert/.test(log())); console.log('OK  one phone alone raised no warning');
   const t = Date.now(); await fetch(S + 'drill', { method: 'POST', headers: K, body: JSON.stringify({ lat: 42.1, lon: 21.4, mag: 6.1 }) });
   await until('drill reached the sleeping phone', () => /warning alert=true drill=true/.test(log()), 15); console.log('    ' + log().match(/warning alert.*/)[0], '| after', Date.now() - t, 'ms');

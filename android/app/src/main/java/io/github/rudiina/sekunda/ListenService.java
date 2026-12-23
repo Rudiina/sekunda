@@ -92,7 +92,7 @@ public class ListenService extends Service implements SensorEventListener {
     Detector.Pick p = det.push(x, y, z); double g = det.grow(); if (det.n == 150 || det.n % 500 == 0) refresh();
     if (p != null) {
       int busy = 0, s = p.sample + base; for (int k = s - 550; k < s - 25; k++) if (k < 1 || moved[k % 700]) busy++;                 // a phone in a hand or pocket has no business reporting quakes
-      boolean rested = busy < 15; Log.i(TAG, String.format(Locale.US, "shake peak=%.4f quake=%b rested=%b", p.peak, p.quake, rested));
+      boolean rested = busy < 15; Log.i(TAG, String.format(Locale.US, "shake peak=%.4f quake=%b p=%.2f rested=%b", p.peak, p.quake, 1 / (1 + Math.exp(-p.logit)), rested));
       if (p.quake && rested) { reportedAt = SystemClock.elapsedRealtime(); refresh(); long late = SystemClock.elapsedRealtimeNanos() - stamp; final long at = SystemClock.elapsedRealtime() - (det.n - p.sample) * 20L - (late > 0 && late < 2_000_000_000L ? late / 1_000_000 : 0); post("pick", "peak", p.peak, at); }
     }
     if (g > 0 && SystemClock.elapsedRealtime() - reportedAt < 60000) post("grow", "max", g, 0);

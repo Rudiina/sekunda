@@ -80,6 +80,7 @@ npm run harsh     # the harsh simulation, about 5 minutes
 | Earthquake recordings caught | 144 of 146 (98.6%), median 1.1 s after the first wave |
 | Slow shaking, energy only below 10 / 6 / 4 / 2.5 Hz | 96% / 90% / 69% / 5% caught |
 | False quakes from people moving | 0 in 31 minutes of real phone data |
+| A resting phone that somebody starts to move | 228 times, noticed 228 times, called an earthquake 0 times |
 
 **Phones as bad as real ones** (`node test/phones.mjs`): the same 146 recordings with the noise, slow sampling and gaps that MyShake measured on 81,000 phones ([arXiv 2407.03570](https://arxiv.org/pdf/2407.03570)). No false reports before the quake in any row.
 

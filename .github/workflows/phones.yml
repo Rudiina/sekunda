@@ -13,10 +13,11 @@ jobs:
   phones:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    container: mcr.microsoft.com/playwright:v1.56.0-noble
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install --no-save --no-package-lock playwright@1.56.0 && npx playwright install --with-deps webkit chromium
+      - run: npm install --no-save --no-package-lock playwright@1.56.0
       - run: node test/browser-phone.mjs

@@ -20,5 +20,10 @@
   "energy_triggers": 0,
   "false_quakes": 0,
   "per_hour": 0
+ },
+ "moved_after_rest": {
+  "times": 228,
+  "noticed": 228,
+  "called_a_quake": 0
  }
 }
