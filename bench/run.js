@@ -1,5 +1,6 @@
 // The exam. Every method gets exactly the same earthquakes, phones, delays, losses and pranks.
 //   node bench/run.js            all methods, the public exam       SET=dev node bench/run.js   the practice set (tune on this one only)
+//   NOISY=1 ...                  every phone gets its own real-world noise level (arXiv 2407.03570)
 //   ONLY="Sekunda" N=50 ...      one method, fewer earthquakes      METHOD=./mine.js ...        your own method (default export: () => new YourClass())
 import fs from 'node:fs'; import { phones, rng, gauss } from '../engine/sim.js'; import { dist } from '../engine/physics.js'; import { world } from '../engine/harsh.js'; import { METHODS } from './methods.js';
 const C = JSON.parse(fs.readFileSync(new URL('../engine/cities.json', import.meta.url))).map(([name, lat, lon, pop, cc]) => ({ name, lat, lon, pop, cc }));
@@ -7,7 +8,7 @@ const N = +process.env.N || 100, dev = process.env.SET === 'dev', base = dev ? 9
 export const ZONES = { Balkans: [40.8, 42.6, 19.6, 22.8], Greece: [36.5, 40.6, 20.6, 24.5], 'West Türkiye': [37.6, 40.9, 26.8, 30.6], California: [33.8, 38.2, -122.4, -117.2], Utah: [40.0, 41.6, -112.2, -111.6] };
 export function play(make, D, msgs, live, end = 90) { const A = make(); for (const d of D) { A.register(d.id, d.lat, d.lon); A.beat(d.id, live ? live.has(d.id) ? 0 : -1e4 : 1e9); } let first = null; for (const m of msgs) { if (m.arrives > end) break; const e = A.tick(m.arrives) || (m.max ? A.grow(m.id, m.max, m.arrives) : A.heard(m, m.arrives)); if (e && !first) { first = { at: m.arrives, lat: e.lat, lon: e.lon }; break; } } return first; }
 function quakes(make, zone, lo, hi) { const b = ZONES[zone], r = rng(base + 7), at = [], err = []; let hit = 0, early = 0, n = 0;
-  while (n < N) { const e = { lat: b[0] + r() * (b[1] - b[0]), lon: b[2] + r() * (b[3] - b[2]), mag: lo + r() * (hi - lo), depth: 4 + r() * 18 }, i = n++, D = phones(C, e.lat, e.lon, { share: .001, seed: base + i, radius: 200, cap: 2500 }), W = world(D, e, { seed: base + 5000 + i }), f = play(make, D, W.msgs, W.live);
+  while (n < N) { const e = { lat: b[0] + r() * (b[1] - b[0]), lon: b[2] + r() * (b[3] - b[2]), mag: lo + r() * (hi - lo), depth: 4 + r() * 18 }, i = n++, D = phones(C, e.lat, e.lon, { share: .001, seed: base + i, radius: 200, cap: 2500 }), W = world(D, e, { seed: base + 5000 + i, noisy: !!process.env.NOISY, recall: process.env.NOISY ? .95 : .86 }), f = play(make, D, W.msgs, W.live);
     if (f && f.at < 1) early++; else if (f) { hit++; at.push(f.at); err.push(dist(e.lat, e.lon, f.lat, f.lon)); } }
   return { found: +(hit / n).toFixed(3), false_before_the_quake: +(early / n).toFixed(3), seconds: qt(at, .5), seconds_p90: qt(at, .9), first_place_wrong_by_km: qt(err, .5) }; }
 function calm(make, days) { const D = phones(C, 42, 21.43, { share: .004, radius: 40, cap: 4000, seed: base }), r = rng(base + 11), A = make(); for (const d of D) { A.register(d.id, d.lat, d.lon); A.beat(d.id, 1e12); } let t = 1000, fa = 0, last = -1e9; const lam = D.length * .5 / 3600, end = 1000 + days * 86400;

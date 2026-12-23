@@ -1,0 +1,85 @@
+{
+ "note": "Sekunda on the exam set with real-world phone noise",
+ "quakes": {
+  "Balkans": {
+   "M5 to 6.5": {
+    "found": 1,
+    "false_before_the_quake": 0,
+    "seconds": 6.6,
+    "seconds_p90": 11.6,
+    "first_place_wrong_by_km": 2.6
+   },
+   "M6.5 to 7.8": {
+    "found": 1,
+    "false_before_the_quake": 0,
+    "seconds": 6,
+    "seconds_p90": 8.2,
+    "first_place_wrong_by_km": 1.8
+   }
+  },
+  "Greece": {
+   "M5 to 6.5": {
+    "found": 0.78,
+    "false_before_the_quake": 0,
+    "seconds": 17.6,
+    "seconds_p90": 29.3,
+    "first_place_wrong_by_km": 9.6
+   },
+   "M6.5 to 7.8": {
+    "found": 0.95,
+    "false_before_the_quake": 0,
+    "seconds": 13.4,
+    "seconds_p90": 39.5,
+    "first_place_wrong_by_km": 23.2
+   }
+  },
+  "West Türkiye": {
+   "M5 to 6.5": {
+    "found": 0.98,
+    "false_before_the_quake": 0,
+    "seconds": 10.1,
+    "seconds_p90": 18.3,
+    "first_place_wrong_by_km": 4
+   },
+   "M6.5 to 7.8": {
+    "found": 1,
+    "false_before_the_quake": 0,
+    "seconds": 8.2,
+    "seconds_p90": 15.4,
+    "first_place_wrong_by_km": 4
+   }
+  },
+  "California": {
+   "M5 to 6.5": {
+    "found": 0.9,
+    "false_before_the_quake": 0,
+    "seconds": 11.8,
+    "seconds_p90": 36,
+    "first_place_wrong_by_km": 5.6
+   },
+   "M6.5 to 7.8": {
+    "found": 0.97,
+    "false_before_the_quake": 0,
+    "seconds": 10.1,
+    "seconds_p90": 28.3,
+    "first_place_wrong_by_km": 4.9
+   }
+  },
+  "Utah": {
+   "M5 to 6.5": {
+    "found": 1,
+    "false_before_the_quake": 0,
+    "seconds": 5.5,
+    "seconds_p90": 9.2,
+    "first_place_wrong_by_km": 2.8
+   },
+   "M6.5 to 7.8": {
+    "found": 1,
+    "false_before_the_quake": 0,
+    "seconds": 5.2,
+    "seconds_p90": 7.7,
+    "first_place_wrong_by_km": 2.4
+   }
+  }
+ }
+}

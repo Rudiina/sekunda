@@ -87,6 +87,8 @@ npm run harsh     # the harsh simulation, about 5 minutes
 | Ten reports in ten seconds | 94% | 100% | 8.5 s | 99% | 100% | 100% |
 | PLUM idea (two devices, made for stations) | 41% | 42% | 7.2 s | 0% | 100% | 100% |
 
+With real-world noise in every phone (`NOISY=1`), Sekunda still found 93% and 98%, up to about 4 seconds later.
+
 Test your own method: `METHOD=./mine.js node bench/run.js`. Practise with `SET=dev`, then sit the exam once. The interface is described in `bench/methods.js`.
 
 **The harsh simulation** (`engine/harsh.js`): other wave speeds and depths than the locator, long faults, uneven ground, 8% of messages lost, regional outages, 30% of phones offline, false reports mixed in. 150 quakes per row, one person in 1,000 taking part. "Strong" means intensity 6 and up.

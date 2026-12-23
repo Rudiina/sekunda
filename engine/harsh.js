@@ -3,7 +3,7 @@
 import { dist, mmi, pga } from './physics.js'; import { gauss, rng } from './sim.js';
 const DEG = Math.PI / 180;
 export const faultLength = M => M < 6.3 ? 0 : 10 ** (-2.44 + .59 * M);            // Wells & Coppersmith (1994), subsurface rupture length, km
-export function world(devs, q, { seed = 1, offline = .3, loss = .08, outage = .1, falsePerHour = .5, recall = .86 } = {}) {
+export function world(devs, q, { seed = 1, offline = .3, loss = .08, outage = .1, falsePerHour = .5, recall = .86, noisy = false } = {}) {
   const r = rng(seed), vp = 6.1 + gauss(r) * .3, vs = vp / (1.73 + gauss(r) * .05), z = q.depth, ev = gauss(r) * .45, pf = .2 * Math.exp(gauss(r) * .35);
   const L = faultLength(q.mag), az = r() * Math.PI, share = .15 + .7 * r(), k = Math.cos(q.lat * DEG), seg = [];   // rupture runs both ways from the start point
   for (let i = 0; i <= 24; i++) { const s = (i / 24 - share) * L; seg.push([q.lat + s * Math.cos(az) / 111.2, q.lon + s * Math.sin(az) / 111.2 / k, Math.abs(s) / 2.7]); }
@@ -13,10 +13,11 @@ export function world(devs, q, { seed = 1, offline = .3, loss = .08, outage = .1
   for (const d of devs) {
     if (r() < offline) continue; live.add(d.id);
     const path = 1 + gauss(r) * .025, T = truth(d.lat, d.lon), tp = Math.hypot(T.km, z) / vp * path, I = T.I + gauss(r) * .6, g = pga(I), p1 = g * pf * Math.exp(gauss(r) * .5), hear = r() < recall * slow;
-    if (hear && p1 > .005) {                                                      // felt the first wave; weak ones are noticed late
+    const sd = noisy ? Math.exp(Math.log(.0005) + r() * Math.log(20)) : 0, lo = Math.max(.005, 4 * sd), lo2 = Math.max(.01, 4 * sd);   // noisy: each phone has its own noise, 0.0005 to 0.01 g, and hears only what stands out of it
+    if (hear && p1 > lo) {                                                      // felt the first wave; weak ones are noticed late
       const t = tp + Math.abs(gauss(r)) * .12 + Math.min(1.5, .004 / p1 * r()); send({ id: d.id, t, peak: p1 }, t + 1);
       if (T.s + 1 > t + 1) send({ id: d.id, t: T.s + .6, max: g * (.55 + .3 * r()) }, T.s + .8); send({ id: d.id, t: T.peak + 2, max: g }, T.peak + 2.2);
-    } else if (r() < recall && g > .01) { const t = T.s * path + Math.abs(gauss(r)) * .15; send({ id: d.id, t, peak: g * (.5 + .4 * r()) }, t + 1); send({ id: d.id, t: T.peak + 2, max: g }, Math.max(t + 1.1, T.peak + 2.2)); }
+    } else if (r() < recall && g > lo2) { const t = T.s * path + Math.abs(gauss(r)) * .15; send({ id: d.id, t, peak: g * (.5 + .4 * r()) }, t + 1); send({ id: d.id, t: T.peak + 2, max: g }, Math.max(t + 1.1, T.peak + 2.2)); }
     for (let t = -45 - Math.log(1 - r()) * 3600 / falsePerHour; t < 60; t += -Math.log(1 - r()) * 3600 / falsePerHour) send({ id: d.id, t, peak: .006 + .05 * r() }, t + 1);   // someone picked the phone up
   }
   return { vp, vs, live, msgs: msgs.sort((a, b) => a.arrives - b.arrives), truth, L };
