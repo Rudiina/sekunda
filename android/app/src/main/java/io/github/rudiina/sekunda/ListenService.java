@@ -39,7 +39,7 @@ public class ListenService extends Service implements SensorEventListener {
   static final String TAG = "Sekunda", RUN = "run", ALERT = "alert", WEAK = "weak", STOP = "stop";
   static final class Quake { double id, magnitude; int km; boolean alert, drill; long arrives; }      // arrives: on this phone's own clock
 
-  static volatile int status = R.string.s_settling, online = 0; static volatile int trial;   // days a school phone still has to learn static volatile boolean running = false; static volatile Quake quake;
+  static volatile int status = R.string.s_settling, online = 0; /* days a school phone still has to learn */ static volatile int trial; static volatile boolean running = false; static volatile Quake quake;
 
   private SharedPreferences pref; private SensorManager sensors; private Sensor accel; private HandlerThread measure, talk; private Handler measuring, talking; private Thread poll;
   private PowerManager.WakeLock wake; private WifiManager.WifiLock wifi; private Detector det; private volatile boolean stop = false, charging = false, offline = false; private int shown = 0; private double told = 0;
