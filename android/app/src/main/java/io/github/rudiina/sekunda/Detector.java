@@ -49,10 +49,10 @@ final class Detector {
       double x = a[c] - first[c], y = B0 * x + z[c][0]; z[c][0] = B1 * x - A1 * y + z[c][1]; z[c][1] = B2 * x - A2 * y;
       System.arraycopy(buf[c], 1, buf[c], 0, 127); buf[c][127] = y; e += y * y;
     }
-    n++; sta += (e - sta) / 10; if (on < 0) lta += (e - lta) / 500;
+    n++; sta += (e - sta) / 10; if (on < 0) lta += (e - lta) / Math.min(500, n);
     if (tracking) { max = Math.max(max, Math.sqrt(e)); if (n - from > 2000) tracking = false; }
     if (n < 150) return null;
-    if (on < 0) { if (quiet > 0) { quiet--; return null; } if (sta > 4 * lta && Math.sqrt(sta) > .004) on = n; return null; }
+    if (on < 0) { if (quiet > 0) { quiet--; return null; } if (sta > 2.5 * lta && Math.sqrt(sta) > .004) on = n; return null; }
     if (n - on < 50) return null;
     Pick p = new Pick(); p.sample = on; on = -1; quiet = 100; lta = Math.max(lta, sta / 4);
     double pk = 0; for (double[] b : buf) for (double v : b) pk = Math.max(pk, Math.abs(v)); if (pk == 0) pk = 1e-9;

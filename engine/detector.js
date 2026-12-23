@@ -3,7 +3,7 @@ import { infer, prob } from './net.js';
 const HP = (() => { const w = Math.tan(Math.PI * .5 / 50), n = 1 / (1 + Math.SQRT2 * w + w * w);   // 2nd-order Butterworth, 0.5 Hz
   return { b0: n, b1: -2 * n, b2: n, a1: 2 * (w * w - 1) * n, a2: (1 - Math.SQRT2 * w + w * w) * n }; })();
 export class Detector {
-  constructor(model, { floor = .004, ratio = 4, wait = 50, refractory = 100 } = {}) {
+  constructor(model, { floor = .004, ratio = 2.5, wait = 50, refractory = 100 } = {}) {
     Object.assign(this, { model, floor, ratio, wait, refractory });
     this.z = [[0, 0], [0, 0], [0, 0]]; this.buf = [0, 1, 2].map(() => new Float64Array(128));
     this.n = 0; this.sta = 0; this.lta = 1e-6; this.on = -1; this.quiet = 0; this.last = null; this.first = null; this.track = null;
@@ -16,7 +16,7 @@ export class Detector {
       const b = this.buf[c]; b.copyWithin(0, 1); b[127] = y; e += y * y;
     }
     this.n++; this.sta += (e - this.sta) / 10;
-    if (this.on < 0) this.lta += (e - this.lta) / 500;
+    if (this.on < 0) this.lta += (e - this.lta) / Math.min(500, this.n);   // a plain average at first, so a noisy phone knows its own noise from the start
     if (this.track) { const m = Math.sqrt(e); if (m > this.track.max) this.track.max = m; if (this.n - this.track.from > 2000) this.track = null; }
     if (this.n < 150) return null;                // settle
     if (this.on < 0) {

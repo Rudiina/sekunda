@@ -11,7 +11,7 @@
  },
  "moving": {
   "hours": 0.52,
-  "energy_triggers": 197,
+  "energy_triggers": 25,
   "false_quakes": 0,
   "per_hour": 0
  },

@@ -1,0 +1,56 @@
+{
+ "recordings": 146,
+ "peak_in_first_2_s": {
+  "median": 0.0299
+ },
+ "phones": {
+  "clean recording": {
+   "caught": 0.986,
+   "caught_if_shaking_over_0_02g": 0.98,
+   "false_before": 0,
+   "seconds_after_p": 1.08
+  },
+  "very good phone, 0.0005 g": {
+   "caught": 0.966,
+   "caught_if_shaking_over_0_02g": 0.971,
+   "false_before": 0,
+   "seconds_after_p": 1.1
+  },
+  "good phone, 0.001 g": {
+   "caught": 0.966,
+   "caught_if_shaking_over_0_02g": 0.971,
+   "false_before": 0,
+   "seconds_after_p": 1.1
+  },
+  "normal phone, 0.002 g": {
+   "caught": 0.938,
+   "caught_if_shaking_over_0_02g": 0.961,
+   "false_before": 0,
+   "seconds_after_p": 1.1
+  },
+  "noisy phone, 0.005 g": {
+   "caught": 0.822,
+   "caught_if_shaking_over_0_02g": 0.922,
+   "false_before": 0,
+   "seconds_after_p": 1.3
+  },
+  "bad phone, 0.01 g": {
+   "caught": 0.603,
+   "caught_if_shaking_over_0_02g": 0.735,
+   "false_before": 0,
+   "seconds_after_p": 1.6
+  },
+  "slow phone, 25 Hz, 0.002 g": {
+   "caught": 0.863,
+   "caught_if_shaking_over_0_02g": 0.922,
+   "false_before": 0,
+   "seconds_after_p": 1.12
+  },
+  "gaps, 10 per minute": {
+   "caught": 0.89,
+   "caught_if_shaking_over_0_02g": 0.902,
+   "false_before": 0,
+   "seconds_after_p": 1.1
+  }
+ }
+}

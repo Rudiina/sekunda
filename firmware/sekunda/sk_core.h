@@ -25,10 +25,10 @@ static int sk_push(sk_state *s, float ax, float ay, float az, sk_pick *out) {   
   float a[3] = {ax, ay, az}, e = 0; if (!s->has) { memcpy(s->first, a, sizeof a); s->has = 1; }
   for (int c = 0; c < 3; c++) { float x = a[c] - s->first[c], y = b0 * x + s->z[c][0]; s->z[c][0] = b1 * x - a1 * y + s->z[c][1]; s->z[c][1] = b0 * x - a2 * y;
     memmove(s->buf[c], s->buf[c] + 1, 127 * sizeof(float)); s->buf[c][127] = y; e += y * y; }
-  s->n++; s->sta += (e - s->sta) / 10; if (s->on < 0) s->lta += (e - s->lta) / 500;
+  s->n++; s->sta += (e - s->sta) / 10; if (s->on < 0) s->lta += (e - s->lta) / (s->n < 500 ? (float)s->n : 500.f);
   if (s->tf) { float m = sqrtf(e); if (m > s->tm) s->tm = m; if (s->n - s->tf > 2000) s->tf = 0; }
   if (s->n < 150) return 0;
-  if (s->on < 0) { if (s->quiet > 0) { s->quiet--; return 0; } if (s->sta > 4 * s->lta && sqrtf(s->sta) > .004f) s->on = s->n; return 0; }
+  if (s->on < 0) { if (s->quiet > 0) { s->quiet--; return 0; } if (s->sta > 2.5f * s->lta && sqrtf(s->sta) > .004f) s->on = s->n; return 0; }
   if (s->n - s->on < 50) return 0;
   static float w[384]; float pk = 1e-9f; for (int c = 0; c < 3; c++) for (int i = 0; i < 128; i++) { float v = fabsf(s->buf[c][i]); if (v > pk) pk = v; }
   for (int c = 0; c < 3; c++) for (int i = 0; i < 128; i++) w[c * 128 + i] = s->buf[c][i] / pk;

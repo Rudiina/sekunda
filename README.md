@@ -38,7 +38,7 @@ Every change is built and tested on a virtual phone: a recorded earthquake is pl
 
 ## Test it
 ```
-npm test          # 17 tests, needs a C compiler
+npm test          # 20 tests, needs a C compiler
 npm run bench     # the exam for all methods, about 10 minutes
 npm run harsh     # the harsh simulation, about 5 minutes
 ```
@@ -63,6 +63,19 @@ npm run harsh     # the harsh simulation, about 5 minutes
 | Earthquake recordings caught | 144 of 146 (98.6%), median 1.1 s after the first wave |
 | Slow shaking, energy only below 10 / 6 / 4 / 2.5 Hz | 96% / 90% / 69% / 5% caught |
 | False quakes from people moving | 0 in 31 minutes of real phone data |
+
+**Phones as bad as real ones** (`node test/phones.mjs`): the same 146 recordings with the noise, slow sampling and gaps that MyShake measured on 81,000 phones ([arXiv 2407.03570](https://arxiv.org/pdf/2407.03570)). No false reports before the quake in any row.
+
+| Phone | Caught |
+|---|---|
+| clean recording | 99% |
+| very good phone, 0.0005 g | 97% |
+| good phone, 0.001 g | 97% |
+| normal phone, 0.002 g | 94% |
+| noisy phone, 0.005 g | 82% |
+| bad phone, 0.01 g | 60% |
+| slow phone, 25 Hz, 0.002 g | 86% |
+| gaps, 10 per minute | 89% |
 
 **The exam** (`bench/`): 1,000 simulated earthquakes in five regions, then 200 attempts per trick. Practice set and exam set are separate. The published ideas are our own short versions of the papers, not the real products.
 
