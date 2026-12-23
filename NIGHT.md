@@ -18,3 +18,8 @@ Tune only on `SET=dev`. After an engine change draw new exam seeds (`base` in `b
 
 ## Front page (23 Dec)
 The 3D map tells the story by scrolling (`#story`, code "the story" in `site/app.js`). Scrolling sets the time of one precomputed run of the real engine, so every number in the captions comes from the engine. Yellow is only the warning, red is only the destructive wave. The clock page uses a constant 3.5 km/s, the map uses the harsh simulator with uneven speeds, so far towns can differ by a second.
+
+## Review of 23 Dec, 10:50
+- Restart in the middle of a quake: the server forgot it. Now events are written at once and restored, same id, so nobody is alarmed twice (`test/restart.test.js`). This needs a disk that survives the restart: Render's free plan has none, there a restart still loses devices and events, and phones register again by themselves.
+- Slow phone (4x slower processor, 1.6 Mbit/s, `/tmp/slow.py`): headline after 0.5 s, was 16 s. The map itself is ready after about 14 s without compression.
+- Operator page checked with 14 devices and a drill, desktop and phone width.

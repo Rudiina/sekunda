@@ -6,6 +6,7 @@ export class Store {
     const k = read('keys.json'); if (k) this.keys = k; else fs.writeFileSync(path.join(dir, 'keys.json'), JSON.stringify(this.keys), { mode: 0o600 });
     for (const d of read('devices.json', [])) this.devices.set(d.id, d); this.events = read('events.json', []); for (const k of ['secret', 'admin']) if (fixed?.[k]) { if (fixed[k].length < 12) throw new Error('SEKUNDA_' + k.toUpperCase() + ' is too short: use 12 characters or more'); this.keys[k] = fixed[k]; } }
   write(f, o) { const p = path.join(this.dir, f), t = p + '.tmp'; fs.writeFileSync(t, JSON.stringify(o), { mode: 0o600 }); fs.renameSync(t, p); }         // write aside, then swap: a crash never leaves half a file
+  saveEvents() { if (this.dir) try { this.write('events.json', this.events.slice(-500)); } catch (e) { console.error('Could not save: ' + e.message); } }       // at once: a quake is the worst moment to lose two seconds of memory
   save() { if (!this.dir || this.k) return; this.k = setTimeout(() => this.flush(), 2000); this.k.unref?.(); }
   flush() { clearTimeout(this.k); this.k = null; if (!this.dir) return; try { this.write('devices.json', [...this.devices.values()]); this.write('events.json', this.events.slice(-500)); } catch (e) { console.error('Could not save: ' + e.message); } }   // a full disk must not stop warnings
 }

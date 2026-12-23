@@ -6,12 +6,14 @@
 // Demo rooms (several phones on one table): POST /v1/room/join {code?,host?}   POST /v1/room/pick   GET /v1/room/state?code=&v= (long poll)
 // It also serves the website from ../public, so one address is enough.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { Rooms } from './rooms.js'; import { Store } from './store.js';
-import http from 'node:http'; import crypto from 'node:crypto'; import { Network } from '../engine/network.js'; import { dist, mmi, tS } from '../engine/physics.js';
+import http from 'node:http'; import zlib from 'node:zlib'; import crypto from 'node:crypto'; import { Network } from '../engine/network.js'; import { dist, mmi, tS } from '../engine/physics.js';
 const PUB = fileURLToPath(new URL('../public/', import.meta.url)), MIME = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', pdf: 'application/pdf', jpg: 'image/jpeg' };
-const num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
+const packed = new Map(), num = (v, a, b) => typeof v === 'number' && v >= a && v <= b;
 export function createServer({ dir = null, now = () => Date.now() / 1000, perIp = 150, tick = 100, keys = null, ipHeader = null } = {}) {
-  const S = new Store(dir, keys), A = new Network({ offlineAfter: 180 }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = 1, drill = null; const told = new Map(); const rooms = new Rooms(now);
+  const S = new Store(dir, keys), A = new Network({ offlineAfter: 180 }), streams = new Set(), ips = new Map(), waits = new Map(), born = now(); let picks = 0, version = Math.floor(born * 1000), drill = null; const told = new Map(); const rooms = new Rooms(now);
   for (const d of S.devices.values()) A.register(d.id, d.lat, d.lon, d.seen || 0);
+  // after a restart in the middle of a quake the warning goes on
+  for (const e of S.events) if (e.id && born - e.origin < 120) { A.restore({ id: e.id, lat: e.lat, lon: e.lon, depth: e.depth, mag: e.magnitude, t0: e.origin, declared: e.declared, updated: e.declared, cells: e.places, measured: e.measured, loud: e.loud }); told.set(e.id, { updated: e.declared, rec: e }); }
   const same = (a, b) => typeof a === 'string' && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
   const sign = id => crypto.createHmac('sha256', S.keys.secret).update(id).digest('hex').slice(0, 32), good = (id, t) => typeof id === 'string' && /^[0-9a-f]{32}$/.test(t || '') && S.devices.has(id) && same(t, sign(id));
   const running = () => { const real = A.events(now()); return drill && now() - drill.t0 < 90 && !real.some(e => e.loud !== false) ? [drill] : real; }, active = () => running().reduce((a, e) => !a || e.mag > a.mag ? e : a, null);
@@ -20,7 +22,7 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
   const personal = d => { let b = null; const L = running(), near = L.length && !L[0].drill ? A.nearby(d.lat, d.lon) : 0; for (const e of L) { const km = dist(e.lat, e.lon, d.lat, d.lon), I = Math.max(mmi(e.mag, km, e.depth), km < 400 ? near : 0); const rank = (e.loud !== false && I >= A.alertMMI && e.t0 + tS(km, e.depth) - now() > -8 ? 20 : 0) + I; if (!b || rank > b.rank) b = { e, km, I, rank }; } if (!b) return { v: version, event: null };
     const { e, km, I } = b; return { v: version, event: { ...pub(e), id: e.id ?? e.declared, km: Math.round(km), intensity: +I.toFixed(1), seconds: +(e.t0 + tS(km, e.depth) - now()).toFixed(2), alert: e.loud !== false && I >= A.alertMMI } }; };
   const publish = e => { version++; const m = `event: quake\ndata: ${JSON.stringify(pub(e))}\n\n`; for (const x of streams) x.write(m); for (const [f, d] of [...waits]) f(personal(d)); };
-  const check = any => { if (!any) return; for (const e of A.events(now())) { const o = told.get(e.id); if (o && o.updated === e.updated) continue; const rec = o?.rec || {}; Object.assign(rec, pub(e), { delay: +(e.declared - e.t0).toFixed(1) }); if (!o) { S.events.push(rec); if (told.size > 200) told.delete(told.keys().next().value); } told.set(e.id, { updated: e.updated, rec }); S.save(); publish(e); } };
+  const check = any => { if (!any) return; for (const e of A.events(now())) { const o = told.get(e.id); if (o && o.updated === e.updated) continue; const rec = o?.rec || {}; Object.assign(rec, pub(e), { id: e.id, delay: +(e.declared - e.t0).toFixed(1) }); if (!o) { S.events.push(rec); if (told.size > 200) told.delete(told.keys().next().value); } told.set(e.id, { updated: e.updated, rec }); S.saveEvents(); S.save(); publish(e); } };
   const timer = tick ? setInterval(() => check(A.tick(now())), tick) : null; timer?.unref();
   // small networks see the new count at once; big ones wait for the next poll so one join does not wake everybody
   const recount = () => { if (waits.size < 50) for (const [f, d] of [...waits]) f(personal(d)); };
@@ -69,7 +71,7 @@ export function createServer({ dir = null, now = () => Date.now() / 1000, perIp 
         return out(200, `<?xml version="1.0" encoding="UTF-8"?>\n<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>sekunda-${Math.round(e.declared * 1000)}</identifier><sender>sekunda</sender><sent>${iso(e.declared)}</sent><status>${e.drill ? 'Exercise' : 'Test'}</status><msgType>Alert</msgType><scope>Public</scope><info><category>Geo</category><event>Earthquake</event><responseType>Shelter</responseType><urgency>Immediate</urgency><severity>${e.magnitude >= 6 ? 'Severe' : 'Moderate'}</severity><certainty>Likely</certainty><headline>Earthquake M${e.magnitude}: drop, cover, hold on</headline><area><areaDesc>Predicted shaking area</areaDesc><circle>${e.lat},${e.lon} ${Math.round(10 ** (.45 * e.magnitude - .9))}</circle></area></info></alert>`, 'application/cap+xml'); }
       if (q.method === 'GET' && !url.startsWith('/v1/')) {
         const f = path.join(PUB, url === '/' ? 'index.html' : path.normalize(decodeURIComponent(url))), type = MIME[path.extname(f).slice(1)];
-        if (type && f.startsWith(PUB) && fs.existsSync(f)) { r.writeHead(200, { 'content-type': type }); return fs.createReadStream(f).pipe(r); }
+        if (type && f.startsWith(PUB) && fs.existsSync(f)) { if (/text|json|script/.test(type) && /\bgzip\b/.test(q.headers['accept-encoding'] || '')) { const m = fs.statSync(f).mtimeMs; let z = packed.get(f); if (z?.m !== m) packed.set(f, z = { m, b: zlib.gzipSync(fs.readFileSync(f)) }); r.writeHead(200, { 'content-type': type, 'content-encoding': 'gzip', vary: 'accept-encoding', 'content-length': z.b.length }); return r.end(z.b); } r.writeHead(200, { 'content-type': type }); return fs.createReadStream(f).pipe(r); }
       }
       out(404, { error: 'not found' });
     } catch { if (!r.headersSent) out(400, { error: 'bad request' }); }

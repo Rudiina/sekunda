@@ -20,8 +20,10 @@ export class Network {
     let k = this.known.find(k => k.from.get(r) === e.declared) || this.known.find(k => Math.abs(k.best.t0 - e.t0) < 20 && dist(k.best.lat, k.best.lon, e.lat, e.lon) < 150);
     if (!k) { for (const k of this.known) { const d = dist(k.best.lat, k.best.lon, e.lat, e.lon), dt = e.t0 - k.best.t0; if (d < 700 && dt > (e.loud === false && d < 400 ? -8 : d / 6.8 - 5) && dt < d / 3 + 15) return false; }      // the waves of a quake we already know, passing through another region
       this.known.push(k = { id: e.declared + this.known.length * 1e-4, first: e.declared, from: new Map(), lead: r, best: e }); }
+    if (!k.lead) { if (k.best.loud !== false && e.loud === false) return false; k.lead = r; }       // known from before a restart: the first region that finds it again takes over
     k.from.set(r, e.declared); if (k.lead !== r && k.best.loud === false && e.loud !== false) k.lead = r; if (k.lead !== r) return false;      // the region that found it first leads, unless it was unsure
     k.best = { ...e, id: k.id, declared: k.first }; return true; }
+  restore(e) { this.known.push({ id: e.id, first: e.declared, from: new Map(), lead: null, best: e }); }
   // every quake of the last two minutes
   events(now) { return this.known.filter(k => now - k.best.t0 <= 120).map(k => k.best); }
   get event() { return this.known.reduce((a, k) => !a || k.best.mag > a.mag ? k.best : a, null); }
