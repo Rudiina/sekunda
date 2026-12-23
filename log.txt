@@ -1,0 +1,22 @@
+--------- beginning of main
+12-23 21:02:28.174  3174  3532 I Sekunda : registered
+12-23 21:03:04.143  3174  3517 I Sekunda : shake peak=0.0409 quake=true p=0.96 rested=true
+12-23 21:03:04.188  3174  3518 I Sekunda : sent pick
+12-23 21:03:25.199  3174  3518 I Sekunda : sent grow
+12-23 21:03:26.096  3174  3517 I Sekunda : shake peak=0.5042 quake=false p=0.75 rested=true
+12-23 21:03:26.480  3174  3518 I Sekunda : sent grow
+12-23 21:03:29.135  3174  3517 I Sekunda : shake peak=0.4168 quake=false p=0.74 rested=false
+12-23 21:03:47.895  3174  3517 I Sekunda : shake peak=0.5383 quake=false p=0.65 rested=true
+12-23 21:03:51.295  3174  3517 I Sekunda : shake peak=0.5475 quake=false p=0.42 rested=false
+12-23 21:04:09.775  3174  3517 I Sekunda : shake peak=0.4562 quake=false p=0.69 rested=true
+12-23 21:04:12.855  3174  3517 I Sekunda : shake peak=0.4235 quake=false p=0.64 rested=false
+12-23 21:04:31.535  3174  3517 I Sekunda : shake peak=0.5222 quake=false p=0.67 rested=true
+12-23 21:04:36.295  3174  3517 I Sekunda : shake peak=0.5012 quake=true p=0.84 rested=false
+12-23 21:04:53.335  3174  3517 I Sekunda : shake peak=0.4079 quake=false p=0.60 rested=true
+12-23 21:04:56.634  3174  3517 I Sekunda : shake peak=0.4551 quake=true p=0.79 rested=false
+12-23 21:05:14.219  3174  3532 I Sekunda : warning alert=true drill=true seconds=6.9
+12-23 21:06:51.329  3174  3532 W Sekunda : offline: java.net.ConnectException: Failed to connect to /10.0.2.2:8080
+12-23 21:07:01.208  6285  6379 I Sekunda : registered
+12-23 21:07:01.266  6285  6379 I Sekunda : memory saved
+12-23 21:07:22.287  6285  6379 I Sekunda : registered
+12-23 21:07:22.296  6285  6379 I Sekunda : memory saved
