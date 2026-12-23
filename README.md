@@ -2,7 +2,7 @@
 
 Earthquake early warning from phones and cheap sensors. Research prototype by Rudina Aliu (FINKI, Skopje), built with Claude. **Not an official warning service.**
 
-**Live site and simulator: https://rudiina.github.io/sekunda/**
+**Live site and simulator: https://rudiina.github.io/sekunda/** · [Research](https://rudiina.github.io/sekunda/research.html) · [Technical report (PDF)](https://rudiina.github.io/sekunda/Sekunda-report.pdf) · [Film](https://rudiina.github.io/sekunda/#film)
 
 **Join with a phone: https://sekunda.onrender.com/join.html** (a free server, it can need a minute to wake up)
 
@@ -38,7 +38,8 @@ Every change is built and tested on a virtual phone: a recorded earthquake is pl
 
 ## Test it
 ```
-npm test          # 9 tests, needs a C compiler
+npm test          # 11 tests, needs a C compiler
+npm run bench     # the exam for all methods, about 10 minutes
 npm run harsh     # the harsh simulation, about 5 minutes
 ```
 
@@ -51,6 +52,7 @@ npm run harsh     # the harsh simulation, about 5 minutes
 | `firmware` | C core and ESP32 sketch for a sensor with a relay |
 | `android` | The Android app in plain Java, no libraries |
 | `site`, `public` | Source of the site, and the finished build (`node site/build.mjs`) |
+| `bench`, `study`, `report` | The open exam, the replay of past quakes, the technical report |
 | `test` | Tests and their results as JSON |
 
 ## Results
@@ -62,27 +64,40 @@ npm run harsh     # the harsh simulation, about 5 minutes
 | Slow shaking, energy only below 10 / 6 / 4 / 2.5 Hz | 96% / 90% / 69% / 5% caught |
 | False quakes from people moving | 0 in 31 minutes of real phone data |
 
-**The network, harsh simulation** (`engine/harsh.js`): other wave speeds and depths than the locator, long faults, uneven ground, 8% of messages lost, regional outages, 30% of phones offline, false reports mixed in. 150 quakes per row, one person in 1,000 taking part. "Strong" means intensity 6 and up.
+**The exam** (`bench/`): 1,000 simulated earthquakes in five regions, then 200 attempts per trick. Practice set and exam set are separate. The published ideas are our own short versions of the papers, not the real products.
+
+| Method | Found M 5 to 6.5 | Found M 6.5 to 7.8 | Median time | Fooled by thunder | Fooled by a mass notification | Fooled by 20% hacked phones |
+|---|---|---|---|---|---|---|
+| **Sekunda** | 93% | 99% | 8.6 s | 0% | 0% | 1% |
+| MyShake idea (cells) | 78% | 95% | 10.4 s | 65% | 24% | 0% |
+| Earthquake Network idea (rate test) | 96% | 100% | 7.4 s | 100% | 100% | 100% |
+| Ten reports in ten seconds | 94% | 100% | 8.5 s | 99% | 100% | 100% |
+| PLUM idea (two devices, made for stations) | 41% | 42% | 7.2 s | 0% | 100% | 100% |
+
+Test your own method: `METHOD=./mine.js node bench/run.js`. Practise with `SET=dev`, then sit the exam once. The interface is described in `bench/methods.js`.
+
+**The harsh simulation** (`engine/harsh.js`): other wave speeds and depths than the locator, long faults, uneven ground, 8% of messages lost, regional outages, 30% of phones offline, false reports mixed in. 150 quakes per row, one person in 1,000 taking part. "Strong" means intensity 6 and up.
 
 | Region | Magnitude | Detected | Median time | Strong shaking, warned before | 3 s or more |
 |---|---|---|---|---|---|
-| Balkans | 5 to 6.5 | 95% | 6.9 s | 54% | 8% |
-| Balkans | 6.5 to 7.8 | 100% | 7.1 s | 91% | 82% |
-| Utah | 5 to 6.5 | 97% | 6.4 s | 41% | 4% |
-| Utah | 6.5 to 7.8 | 100% | 6.5 s | 84% | 60% |
-| California | 5 to 6.5 | 69% | 9.8 s | 54% | 10% |
-| California | 6.5 to 7.8 | 96% | 12.0 s | 92% | 81% |
+| Balkans | 5 to 6.5 | 100% | 7.1 s | 53% | 8% |
+| Balkans | 6.5 to 7.8 | 100% | 7.3 s | 91% | 82% |
+| Utah | 5 to 6.5 | 100% | 6.5 s | 40% | 5% |
+| Utah | 6.5 to 7.8 | 100% | 6.6 s | 83% | 58% |
+| California | 5 to 6.5 | 92% | 11.9 s | 54% | 9% |
+| California | 6.5 to 7.8 | 98% | 12.4 s | 90% | 79% |
 
 | Attempt to fool it | False alerts |
 |---|---|
 | 7 days of random false reports from 1,301 phones | 0 |
-| Crowds, thunder, explosions | 0 of 200 each |
-| A notification that buzzes 15 to 45% of phones at once | 3 of 200 |
-| 20% / 25% / 30% / 40% of local phones hacked | 7% / 20% / 72% / 100% succeed |
+| Crowds, thunder, explosions, mass notifications | 0 of 200 each |
+| 20% / 25% / 30% / 40% of local phones hacked | 2% / 0% / 45% / 100% succeed (60 tries each) |
 
-A ten-sensor pilot in Skopje, magnitude 6.1: detected 94% under the city (no warning in the city itself), 86% at 30 km (0.9 s), 48% at 60 km (4.4 s). Ten sensors protect their own buildings through the relay. Real warning time needs a wider network.
+**Two quakes at once** (`engine/network.js`): 60,000 phones across Europe and Türkiye, Skopje and İzmit 12 seconds apart, both found in 10 of 10 runs, about 0.17 ms per report.
 
-The first version of the network scored 40 to 92% in this simulation. The current one was rebuilt because of it.
+**Sixteen real Balkan quakes since 1958 on today's cities** (`study/`): 8.5 million people at intensity 5 or more, 79% warned before the strong shaking, 61% with 3 seconds or more. Simulated.
+
+A ten-sensor pilot in Skopje, magnitude 6.1: detected 94% under the city (no warning in the city itself), 86% at 30 km (0.9 s), 49% at 60 km (4.3 s).
 
 ## Known limits
 - No real quake has been detected. The network was tested with simulated phones and sensors only.

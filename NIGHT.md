@@ -1,0 +1,13 @@
+# Work log
+## Done, 23 December 2026
+- Film (68 s), on the site.
+- Engine: P and S together for far quakes, quiet notices that never sound a siren, confidence margin, steady location, many quakes at once (`engine/network.js`), server uses it.
+- `bench/`: open exam with five methods. `study/history.js`: 16 past quakes. `report/make.mjs`: technical report.
+- Site: film section, research page in three languages, new numbers.
+## Rules
+Tune only on `SET=dev`. After an engine change draw new exam seeds (`base` in `bench/run.js`), then update: bench/results.json, harsh results, history, site numbers (index.html table, i18n r2 hn l2 l6), README, report.
+## Next
+1. Aftershock or second quake in the same place within two minutes.
+2. Load test of the real server (thousands of devices).
+3. Phone recordings of real quakes, if an open set can be reached.
+4. Accessibility and speed check of the site.

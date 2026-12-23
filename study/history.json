@@ -12,11 +12,11 @@
    "found": 1,
    "warning_sent_after_s": 6.6,
    "people_at_intensity_5_today": 316000,
-   "warned_before": 260000,
-   "warned_3s_or_more": 25000,
+   "warned_before": 273000,
+   "warned_3s_or_more": 26000,
    "warned_10s_or_more": 0,
    "towns": {
-    "Durrës": 0.5
+    "Durrës": 0.4
    }
   },
   {
@@ -27,18 +27,18 @@
    "magnitude": 6.2,
    "depth": 20,
    "found": 1,
-   "warning_sent_after_s": 6.1,
+   "warning_sent_after_s": 6,
    "people_at_intensity_5_today": 653000,
-   "warned_before": 577000,
-   "warned_3s_or_more": 479000,
+   "warned_before": 599000,
+   "warned_3s_or_more": 509000,
    "warned_10s_or_more": 32000,
    "towns": {
-    "Lushnjë": -1.2,
-    "Fier": 2.4,
-    "Patos": 3,
-    "Berat": 3.9,
-    "Elbasan": 4.8,
-    "Tirana": 6.2
+    "Lushnjë": -1,
+    "Fier": 2.6,
+    "Patos": 3.2,
+    "Berat": 4,
+    "Elbasan": 5,
+    "Tirana": 6.7
    }
   },
   {
@@ -48,14 +48,14 @@
    "lon": 20.9,
    "magnitude": 5.8,
    "depth": 10,
-   "found": 1,
-   "warning_sent_after_s": 3.8,
-   "people_at_intensity_5_today": 418000,
-   "warned_before": 270000,
-   "warned_3s_or_more": 175000,
-   "warned_10s_or_more": 23000,
+   "found": 0.975,
+   "warning_sent_after_s": 3.9,
+   "people_at_intensity_5_today": 401000,
+   "warned_before": 249000,
+   "warned_3s_or_more": 156000,
+   "warned_10s_or_more": 13000,
    "towns": {
-    "Gostivar": -0.8,
+    "Gostivar": -1,
     "Tetovo": 1
    }
   },
@@ -68,14 +68,14 @@
    "depth": 20,
    "found": 1,
    "warning_sent_after_s": 6.1,
-   "people_at_intensity_5_today": 246000,
-   "warned_before": 205000,
-   "warned_3s_or_more": 138000,
-   "warned_10s_or_more": 49000,
+   "people_at_intensity_5_today": 244000,
+   "warned_before": 201000,
+   "warned_3s_or_more": 134000,
+   "warned_10s_or_more": 59000,
    "towns": {
     "Korçë": -0.2,
     "Pogradec": 1.6,
-    "Ohrid": 7.2
+    "Ohrid": 7.1
    }
   },
   {
@@ -88,15 +88,15 @@
    "found": 1,
    "warning_sent_after_s": 6.3,
    "people_at_intensity_5_today": 314000,
-   "warned_before": 275000,
+   "warned_before": 281000,
    "warned_3s_or_more": 159000,
-   "warned_10s_or_more": 48000,
+   "warned_10s_or_more": 45000,
    "towns": {
     "Fier": 0.4,
     "Patos": 0.6,
     "Lushnjë": 3.7,
     "Vlorë": 3.9,
-    "Berat": 4.8
+    "Berat": 4.6
    }
   },
   {
@@ -108,17 +108,15 @@
    "depth": 5,
    "found": 1,
    "warning_sent_after_s": 2.8,
-   "people_at_intensity_5_today": 1250000,
-   "warned_before": 536000,
-   "warned_3s_or_more": 458000,
-   "warned_10s_or_more": 147000,
+   "people_at_intensity_5_today": 1127000,
+   "warned_before": 535000,
+   "warned_3s_or_more": 453000,
+   "warned_10s_or_more": 145000,
    "towns": {
     "Skopje": -2.1,
-    "Čair": -2,
-    "Kisela Voda": -0.8,
     "Kumanovo": 4.3,
     "Vitina": 6.6,
-    "Tetovo": 7.1,
+    "Tetovo": 7,
     "Veles": 8.4
    }
   },
@@ -130,20 +128,20 @@
    "magnitude": 6.7,
    "depth": 20,
    "found": 1,
-   "warning_sent_after_s": 6.2,
-   "people_at_intensity_5_today": 1881000,
-   "warned_before": 1819000,
-   "warned_3s_or_more": 1690000,
-   "warned_10s_or_more": 1337000,
+   "warning_sent_after_s": 6.7,
+   "people_at_intensity_5_today": 1792000,
+   "warned_before": 1730000,
+   "warned_3s_or_more": 1620000,
+   "warned_10s_or_more": 1243000,
    "towns": {
-    "Centar Župa": 0.4,
-    "Ohrid": 3.3,
-    "Pogradec": 7.9,
-    "Elbasan": 8.3,
-    "Gostivar": 9.9,
-    "Tirana": 12.2,
-    "Bitola": 13.4,
-    "Prilep": 15.9
+    "Ohrid": 2.8,
+    "Pogradec": 7.1,
+    "Elbasan": 8,
+    "Gostivar": 9.3,
+    "Tirana": 11.7,
+    "Bitola": 13.1,
+    "Prilep": 15.4,
+    "Tetovo": 15.7
    }
   },
   {
@@ -154,17 +152,17 @@
    "magnitude": 6.9,
    "depth": 10,
    "found": 1,
-   "warning_sent_after_s": 6.7,
-   "people_at_intensity_5_today": 1223000,
-   "warned_before": 1179000,
-   "warned_3s_or_more": 1133000,
-   "warned_10s_or_more": 891000,
+   "warning_sent_after_s": 6.9,
+   "people_at_intensity_5_today": 1209000,
+   "warned_before": 1157000,
+   "warned_3s_or_more": 1097000,
+   "warned_10s_or_more": 858000,
    "towns": {
-    "Shkodër": 3,
-    "Podgorica": 7.6,
-    "Durrës": 16,
-    "Nikšić": 17.9,
-    "Tirana": 20.3
+    "Shkodër": 2.6,
+    "Podgorica": 7.1,
+    "Durrës": 15.5,
+    "Nikšić": 17.2,
+    "Tirana": 19.3
    }
   },
   {
@@ -174,12 +172,12 @@
    "lon": 20.61,
    "magnitude": 5.8,
    "depth": 9,
-   "found": 0.975,
+   "found": 1,
    "warning_sent_after_s": 5.5,
    "people_at_intensity_5_today": 112000,
-   "warned_before": 58000,
+   "warned_before": 57000,
    "warned_3s_or_more": 33000,
-   "warned_10s_or_more": 1000,
+   "warned_10s_or_more": 2000,
    "towns": {
     "Novi Pazar": -0.4
    }
@@ -191,15 +189,15 @@
    "lon": 19.56,
    "magnitude": 5.9,
    "depth": 24,
-   "found": 0.975,
-   "warning_sent_after_s": 6.2,
+   "found": 1,
+   "warning_sent_after_s": 6.4,
    "people_at_intensity_5_today": 379000,
-   "warned_before": 345000,
-   "warned_3s_or_more": 183000,
+   "warned_before": 342000,
+   "warned_3s_or_more": 153000,
    "warned_10s_or_more": 5000,
    "towns": {
-    "Durrës": 1.2,
-    "Tirana": 3.1
+    "Durrës": 1.1,
+    "Tirana": 3
    }
   },
   {
@@ -210,13 +208,13 @@
    "magnitude": 5.8,
    "depth": 14,
    "found": 0.95,
-   "warning_sent_after_s": 6.4,
-   "people_at_intensity_5_today": 147000,
-   "warned_before": 117000,
-   "warned_3s_or_more": 49000,
+   "warning_sent_after_s": 6.5,
+   "people_at_intensity_5_today": 146000,
+   "warned_before": 118000,
+   "warned_3s_or_more": 51000,
    "warned_10s_or_more": 0,
    "towns": {
-    "Bitola": 0.8
+    "Bitola": 0.7
    }
   },
   {
@@ -228,13 +226,13 @@
    "depth": 10,
    "found": 1,
    "warning_sent_after_s": 4.3,
-   "people_at_intensity_5_today": 327000,
-   "warned_before": 272000,
-   "warned_3s_or_more": 228000,
+   "people_at_intensity_5_today": 322000,
+   "warned_before": 263000,
+   "warned_3s_or_more": 205000,
    "warned_10s_or_more": 0,
    "towns": {
-    "Gjilan": -2.1,
-    "Vitina": 1
+    "Gjilan": -2.2,
+    "Vitina": 0.7
    }
   },
   {
@@ -244,15 +242,13 @@
    "lon": 20.53,
    "magnitude": 5.5,
    "depth": 3,
-   "found": 0.975,
-   "warning_sent_after_s": 3.1,
-   "people_at_intensity_5_today": 93000,
-   "warned_before": 26000,
-   "warned_3s_or_more": 15000,
+   "found": 0.95,
+   "warning_sent_after_s": 5.4,
+   "people_at_intensity_5_today": 51000,
+   "warned_before": 19000,
+   "warned_3s_or_more": 11000,
    "warned_10s_or_more": 0,
-   "towns": {
-    "Centar Župa": -2.1
-   }
+   "towns": {}
   },
   {
    "date": "2010-11-03",
@@ -279,15 +275,13 @@
    "magnitude": 5.3,
    "depth": 10,
    "found": 1,
-   "warning_sent_after_s": 3.6,
-   "people_at_intensity_5_today": 582000,
+   "warning_sent_after_s": 3.7,
+   "people_at_intensity_5_today": 490000,
    "warned_before": 32000,
-   "warned_3s_or_more": 3000,
+   "warned_3s_or_more": 4000,
    "warned_10s_or_more": 0,
    "towns": {
-    "Čair": -1.2,
-    "Skopje": -1.1,
-    "Kisela Voda": -1.1
+    "Skopje": -1.1
    }
   },
   {
@@ -298,25 +292,25 @@
    "magnitude": 6.4,
    "depth": 20,
    "found": 1,
-   "warning_sent_after_s": 6.3,
-   "people_at_intensity_5_today": 819000,
-   "warned_before": 784000,
+   "warning_sent_after_s": 6.2,
+   "people_at_intensity_5_today": 810000,
+   "warned_before": 773000,
    "warned_3s_or_more": 546000,
-   "warned_10s_or_more": 199000,
+   "warned_10s_or_more": 189000,
    "towns": {
-    "Durrës": 1.2,
-    "Tirana": 3.4,
-    "Shkodër": 11.5,
-    "Elbasan": 11.8,
-    "Lushnjë": 12
+    "Durrës": 1.4,
+    "Tirana": 3.7,
+    "Shkodër": 11.2,
+    "Elbasan": 11.6,
+    "Lushnjë": 11.9
    }
   }
  ],
  "total": {
   "quakes": 16,
-  "people_at_intensity_5_today": 8882000,
-  "warned_before": 6798000,
-  "warned_3s_or_more": 5352000,
-  "warned_10s_or_more": 2732000
+  "people_at_intensity_5_today": 8488000,
+  "warned_before": 6672000,
+  "warned_3s_or_more": 5195000,
+  "warned_10s_or_more": 2591000
  }
 }

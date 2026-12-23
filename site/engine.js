@@ -33,7 +33,9 @@ function mmi(M, km, z = DEPTH) { const R = Math.hypot(km, z, 14), l = Math.log10
 // Worden et al. (2012) intensity <-> peak ground acceleration (returned in g)
 const pga = I => 10 ** (I < 4.22 ? (I - 1.78) / 1.55 : (I + 1.6) / 3.7) / 981;
 const mmiFromPga = g => { const l = Math.log10(Math.max(g * 981, 1e-6)); return l <= 1.57 ? 1.78 + 1.55 * l : -1.6 + 3.7 * l; };
-function magFrom(I, km, z = DEPTH) { let a = 2, b = 9; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; mmi(m, km, z) < I ? a = m : b = m; } return a; }
+// the same formula turned around: which magnitude gives this intensity here (a quadratic in M - 6)
+function magFrom(I, km, z = DEPTH) { const R = Math.sqrt(km * km + z * z + 196), l = Math.log10(R), B = R > 30 ? Math.log10(R / 30) : 0, b = 2.27 - .577 * l, c = 12.27 - 1.3 * l - .000707 * R + 1.95 * B - 3.462 * l - I;
+  return Math.max(2, Math.min(9, 6 + (Math.sqrt(Math.max(0, b * b - .5216 * c)) - b) / .2608)); }
 
 // Runs on every device. Cheap energy trigger first, neural network second. Raw motion never leaves the device.
 
@@ -80,21 +82,25 @@ class Detector {
 //   2. arrival times fit a real P wave closely (a phone-wide notification does not)
 //   3. neighbours are hit almost together (thunder is far too slow)
 //   4. enough of the devices that are online near the source agree (fake reports are outvoted)
+// Far quakes are different: some phones feel only the first wave, others only the second, many nothing at all. For those there is a second,
+// slower path that fits both waves together. If fewer phones agree than for a loud alarm, it gives a quiet notice (loud: false), never a siren.
 // Then it keeps listening: the shaking measured so far corrects the magnitude, and nearby measurements warn neighbours directly.
 
 const med = (a, p = .5) => { const s = Float64Array.from(a).sort(); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; }, KM = 111.195;
 const cell = (la, lo) => Math.round(la * 50) + ':' + Math.round(lo * 50 * Math.cos(la * Math.PI / 180));
 const DEPTHS = [5, 10, 18, 30, 48];
 class Associator {
-  constructor({ minCells = 6, tol = .5, agree = .3, window = 40, alertMMI = 4, offlineAfter = 900 } = {}) {
-    Object.assign(this, { minCells, tol, agree, window, alertMMI, offlineAfter }); this.devices = new Map(); this.picks = new Map(); this.event = null; this.rejected = null; this.tried = -Infinity; this.dirty = false; }
+  constructor({ minCells = 6, tol = .5, agree = .3, sure = 1.3, window = 40, alertMMI = 4, offlineAfter = 900 } = {}) {
+    Object.assign(this, { minCells, tol, agree, sure, window, alertMMI, offlineAfter }); this.devices = new Map(); this.picks = new Map(); this.event = null; this.rejected = null; this.tried = -Infinity; this.dirty = false; }
   register(id, lat, lon, seen = Infinity) { this.devices.set(id, { lat, lon, seen, cell: cell(lat, lon) }); }
+  // how many of n phones must agree: the share asked for, plus a margin so that a few lucky phones in a small sample are not enough
+  enough(n) { return this.agree * n + this.sure * Math.sqrt(n * this.agree * (1 - this.agree)); }
   beat(id, now) { const d = this.devices.get(id); if (d) d.seen = now; }              // "still here": silent devices must not count as disagreeing
   heard(p, now = p.t) {                           // p: {id, t, peak}, now: arrival time at the server; position comes from registration, never from the report
     const d = this.devices.get(p.id); if (!d || !isFinite(p.t) || !(p.peak > 0)) return null;
     if (d.seen < now) d.seen = now;
     if (this.event && now - this.event.t0 > 120) { this.event = null; this.picks.clear(); }
-    for (const [k, q] of this.picks) if (now - q.t > (this.event ? 120 : this.window)) this.picks.delete(k);
+    if (now - (this.swept ?? -1e9) > .5) { this.swept = now; for (const [k, q] of this.picks) if (now - q.t > (this.event ? 120 : this.window)) this.picks.delete(k); }
     const old = this.picks.get(p.id); if (old && this.event && old.t > this.event.t0) return this.event;      // during a quake the first report counts, echoes do not
     this.picks.set(p.id, { id: p.id, t: p.t, peak: p.peak, lat: d.lat, lon: d.lon, cell: d.cell }); this.dirty = true;
     return this.tick(now);
@@ -110,8 +116,17 @@ class Associator {
   }
   solve(now) {
     const all = [...this.picks.values()]; if (all.length < 4) return null;
-    const ts = Float64Array.from(all, p => p.t).sort(); let b0 = 0, bn = 0;           // busiest 3 seconds: where the quake is, if there is one
-    for (let i = 0, j = 0; i < ts.length; i++) { while (ts[i] - ts[j] > 3) j++; if (i - j + 1 > bn) { bn = i - j + 1; b0 = (ts[i] + ts[j]) / 2; } }
+    if (this.event?.loud && this.event.cells >= 15) {                       // already found: only sharpen it with reports its own first wave can explain, so the second wave cannot drag it away
+      const e = this.event, k = KM * Math.cos(e.lat * Math.PI / 180), own = all.filter(p => { const h = Math.hypot((p.lat - e.lat) * KM, (p.lon - e.lon) * k, e.depth); return h < 250 && Math.abs(p.t - e.t0 - h / VP) < 2.5 + .02 * h && p.t < e.t0 + h / VS - .3; }), old = { ...e };
+      const f = own.length >= 4 && this.first(now, own, e.t0 + 1.5); if (f && (f.cells < old.cells * .8 || Math.abs(f.t0 - old.t0) > 4 || dist(f.lat, f.lon, old.lat, old.lon) > 40)) { this.event = { ...old, updated: now }; this.size(now); } return this.event; }
+    // the hot spot: the report with the most company nearby in space and time. Only reports a wave from there could cause are kept,
+    // so false reports from the other end of the country do not count for or against
+    const recent = all.length > 60 ? all.slice(-60) : all; let hot = null, hn = 0;
+    for (const a of recent) { const k = KM * Math.cos(a.lat * Math.PI / 180); let n = 0; for (const b of all) if (Math.abs(b.t - a.t) < 3 && Math.abs(b.lat - a.lat) < .4 && ((b.lat - a.lat) * KM) ** 2 + ((b.lon - a.lon) * k) ** 2 < 1600) n++; if (n > hn) { hn = n; hot = a; } }
+    const kh = KM * Math.cos(hot.lat * Math.PI / 180), b0 = hot.t, close = all.filter(p => { const d = Math.hypot((p.lat - hot.lat) * KM, (p.lon - hot.lon) * kh); return d < 300 && Math.abs(p.t - b0) < 4 + d / 3.2; });
+    return this.first(now, close, b0) || (this.event?.loud ? null : this.both(now, close));
+  }
+  first(now, all, b0) {                           // the fast path: a first wave that nearly everybody near the source felt
     const by = new Map(); for (const p of all) { const c = by.get(p.cell); c ? c.push(p) : by.set(p.cell, [p]); }
     let P = []; for (const v of by.values()) { let q = v[0], qs = -1e9; if (v.length > 1) for (const a of v) { let n = 0; for (const c of v) if (Math.abs(c.t - a.t) < .6) n++; const s = n - Math.abs(a.t - b0) * .05; if (s > qs) { qs = s; q = a; } } P.push({ lat: q.lat, lon: q.lon, t: q.t, d: Math.abs(q.t - b0) }); }
     if (P.length < 4 || P.filter(p => p.d < 3).length < 4) return null; if (P.length > 80) P = P.sort((a, b) => a.d - b.d).slice(0, 80); P.sort((a, b) => a.t - b.t);
@@ -137,12 +152,31 @@ class Associator {
     const reach = Math.max(12, med(inl.map(q => q[1]), .75)); let live = 0, hit = 0;
     for (const [id, d] of this.devices) { if (now - d.seen > this.offlineAfter || Math.abs(d.lat - best.lat) * KM > reach) continue; const km = dist(best.lat, best.lon, d.lat, d.lon); if (km > reach || t0 + tP(km, z) > now - 1.6) continue; live++;
       const q = this.picks.get(id); if (q && (Math.abs(q.t - t0 - tP(km, z)) < this.tol * 1.5 + .01 * km || Math.abs(q.t - t0 - tS(km, z)) < 1.2)) hit++; }
-    const agree = live ? hit / live : 0; if (agree < (nP >= this.minCells ? this.agree : .6)) return no('neighbours disagree');   // a small network may decide with 4 places, but then most sensors must agree
-    this.rejected = null; this.event = { ...this.event, lat: best.lat, lon: best.lon, depth: z, t0, cells: nP, fit: nP / after, agree, updated: now, declared: this.event?.declared ?? now }; this.size(now); return this.event;
+    const agree = live ? hit / live : 0; if (!live || (nP >= this.minCells ? hit < this.enough(live) : agree < .6)) return no('neighbours disagree');   // a small network may decide with 4 places, but then most sensors must agree
+    this.rejected = null; this.event = { ...this.event, lat: best.lat, lon: best.lon, depth: z, t0, cells: nP, fit: nP / after, agree, loud: true, updated: now, declared: this.event?.declared ?? now }; this.size(now); return this.event;
+  }
+  both(now, all) {                                // the far path: every report may be the first or the second wave
+    const seen = new Set(), P = []; for (const p of all.sort((a, b) => a.t - b.t)) if (!seen.has(p.cell)) { seen.add(p.cell); P.push(p); } const n = Math.min(P.length, 140); if (n < 10) return null; P.length = n;
+    const no = why => { this.rejected = { why, places: 0, fit: 0 }; return null; }, lat0 = med(P.map(p => p.lat)), k = KM * Math.cos(lat0 * Math.PI / 180), lon0 = med(P.map(p => p.lon)), X = P.map(p => (p.lon - lon0) * k), Y = P.map(p => (p.lat - lat0) * KM), T0 = P[0].t - 100;
+    let c = { x: 0, y: 0 }; for (const [half, g, w] of [[200, 17, 3], [30, 11, 1.4], [8, 9, 1]]) { let b = null; const bins = new Int16Array(Math.ceil(170 / w) + 3);
+      for (let i = 0; i < g; i++) for (let j = 0; j < g; j++) { const x = c.x + (2 * i / (g - 1) - 1) * half, y = c.y + (2 * j / (g - 1) - 1) * half; bins.fill(0); let top = 0, at = 0, near = 1e9;
+        for (let m = 0; m < n; m++) { const hx = X[m] - x, hy = Y[m] - y, h = Math.sqrt(hx * hx + hy * hy + 100); if (h < near) near = h; const u = Math.floor((P[m].t - h / VP - T0) / w), v = Math.floor((P[m].t - h / VS - T0) / w); if (u >= 0 && u < bins.length) bins[u] += 1; if (v >= 0 && v < bins.length && v < u - 1) bins[v] += 1; }
+        for (let q = 0; q + 1 < bins.length; q++) { const s = bins[q] + bins[q + 1]; if (s > top) { top = s; at = q + 1; } } const score = top - near * .01 * Math.sqrt(n); if (!b || score > b.score) b = { x, y, t0: T0 + at * w, score }; } c = b; }
+    const lat = lat0 + c.y / KM, lon = lon0 + c.x / k, r = P.map((p, m) => { const h = Math.hypot(X[m] - c.x, Y[m] - c.y, 10); return [p.t - h / VP, p.t - h / VS]; });
+    let t0 = c.t0; for (let q = 0; q < 3; q++) t0 = med(r.map(([a, b]) => Math.abs(a - t0) < Math.abs(b - t0) ? a : b).filter(v => Math.abs(v - t0) < 1.6).concat(t0));
+    const inl = []; let after = 0, strong = []; P.forEach((p, m) => { if (p.t < t0 + 1) return; after++; const h = Math.hypot(X[m] - c.x, Y[m] - c.y, 10), tol = .6 + .009 * h, a = Math.abs(r[m][0] - t0), b = Math.abs(r[m][1] - t0); if (Math.min(a, b) < tol) { inl.push([p, h, m]); strong.push(p.peak / (a < b ? .005 : .01)); } });
+    if (inl.length < 10) return no('too few places'); if (inl.length / after < .62) return no('times do not fit a wave');
+    let far = 0; for (const [, , a] of inl) for (const [, , b] of inl) far = Math.max(far, Math.hypot(X[a] - X[b], Y[a] - Y[b])); const ts = inl.map(q => q[0].t), hs = inl.map(q => q[1]); if (far < 30) return no('too few places');
+    if (med(ts, .9) - med(ts, .1) < 3.5) return no('all at once');                 // a notification reaches every phone together, a wave does not
+    if (med(hs, .85) - med(hs, .1) < 12) return no('no wave crossing the land');
+    let live = 0, hit = 0; const reach = med(hs, .75); for (const [id, d] of this.devices) { if (now - d.seen > this.offlineAfter || Math.abs(d.lat - lat) * KM > reach) continue; const dy = (d.lat - lat) * KM, dx = (d.lon - lon) * k, h = Math.sqrt(dx * dx + dy * dy + 100); if (h > reach || t0 + h / VS > now - 1.6) continue; live++; const q = this.picks.get(id); if (q && Math.min(Math.abs(q.t - t0 - h / VP), Math.abs(q.t - t0 - h / VS)) < .8 + .012 * h) hit++; }
+    // phones that barely felt it cannot all agree, phones that say it was strong must: the weaker the reports, the fewer are needed
+    const agree = live ? hit / live : 0, need = Math.max(.1, Math.min(this.agree, .1 + (med(strong) - 1.5) * .1)); if (live < 10 || agree < need) return no('neighbours disagree');
+    this.rejected = null; this.event = { lat, lon, depth: 10, t0, cells: inl.length, fit: inl.length / after, agree, loud: hit >= this.enough(live), updated: now, declared: this.event?.declared ?? now }; this.size(now); return this.event;
   }
   size(now) {                                     // magnitude: from early P peaks at first, from real shaking as soon as it is measured
     const e = this.event, early = [], late = []; this.obs = [];
-    for (const p of this.picks.values()) { if (p.t < e.t0) continue; const km = dist(e.lat, e.lon, p.lat, p.lon), S = tS(km, e.depth), isS = Math.abs(p.t - e.t0 - S) < Math.abs(p.t - e.t0 - tP(km, e.depth));
+    const ke = KM * Math.cos(e.lat * Math.PI / 180); for (const p of this.picks.values()) { if (p.t < e.t0) continue; const ex = (p.lon - e.lon) * ke, ey = (p.lat - e.lat) * KM, km = Math.sqrt(ex * ex + ey * ey), h = Math.sqrt(km * km + e.depth * e.depth), S = h / VS, isS = Math.abs(p.t - e.t0 - S) < Math.abs(p.t - e.t0 - h / VP);
       const done = p.max && p.maxAt > e.t0 + S + 1; if (done || isS) { const I = mmiFromPga(Math.max(p.max || 0, p.peak)); late.push(magFrom(I, km, e.depth)); this.obs.push([p.lat, p.lon, I]); } else early.push(magFrom(mmiFromPga(p.peak / P_FRACTION), km, e.depth)); }
     const w = Math.min(1, late.length / 8), a = early.length ? med(early, .4) : null, b = late.length ? med(late, .5) : null; e.mag = a == null ? b : b == null ? a : a * (1 - w) + b * w; e.measured = late.length; e.updated = now;
   }
@@ -150,7 +184,7 @@ class Associator {
     if (!this.obs || this.obs.length < 3) return 0; const v = []; for (const [a, b, I] of this.obs) if (Math.abs(a - lat) < .23 && dist(a, b, lat, lon) < 25) v.push(I); return v.length < 3 ? 0 : med(v, .6);
   }
   forecast(lat, lon, now) { const e = this.event; if (!e) return null; const km = dist(e.lat, e.lon, lat, lon), I = Math.max(mmi(e.mag, km, e.depth), this.nearby(lat, lon));
-    return { km, intensity: I, seconds: e.t0 + tS(km, e.depth) - now, alert: I >= this.alertMMI }; }
+    return { km, intensity: I, seconds: e.t0 + tS(km, e.depth) - now, alert: e.loud !== false && I >= this.alertMMI }; }
 }
 
 // Synthetic earthquakes over real cities. Seeded, so every run can be repeated.

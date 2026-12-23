@@ -1,0 +1,316 @@
+{
+ "runs": 40,
+ "taking_part": "1 in 1,000 people, 30% of them with a phone lying still",
+ "quakes": [
+  {
+   "date": "1958-04-03",
+   "place": "Shijak, Albania",
+   "lat": 41.35,
+   "lon": 19.57,
+   "magnitude": 5.8,
+   "depth": 25,
+   "found": 1,
+   "warning_sent_after_s": 6.6,
+   "people_at_intensity_5_today": 316000,
+   "warned_before": 273000,
+   "warned_3s_or_more": 26000,
+   "warned_10s_or_more": 0,
+   "towns": {
+    "Durrës": 0.4
+   }
+  },
+  {
+   "date": "1959-09-01",
+   "place": "Lushnjë, Albania",
+   "lat": 40.94,
+   "lon": 19.7,
+   "magnitude": 6.2,
+   "depth": 20,
+   "found": 1,
+   "warning_sent_after_s": 6,
+   "people_at_intensity_5_today": 653000,
+   "warned_before": 599000,
+   "warned_3s_or_more": 509000,
+   "warned_10s_or_more": 32000,
+   "towns": {
+    "Lushnjë": -1,
+    "Fier": 2.6,
+    "Patos": 3.2,
+    "Berat": 4,
+    "Elbasan": 5,
+    "Tirana": 6.7
+   }
+  },
+  {
+   "date": "1960-03-12",
+   "place": "Gostivar, North Macedonia",
+   "lat": 41.87,
+   "lon": 20.9,
+   "magnitude": 5.8,
+   "depth": 10,
+   "found": 0.975,
+   "warning_sent_after_s": 3.9,
+   "people_at_intensity_5_today": 401000,
+   "warned_before": 249000,
+   "warned_3s_or_more": 156000,
+   "warned_10s_or_more": 13000,
+   "towns": {
+    "Gostivar": -1,
+    "Tetovo": 1
+   }
+  },
+  {
+   "date": "1960-05-26",
+   "place": "Maliq, Albania",
+   "lat": 40.71,
+   "lon": 20.7,
+   "magnitude": 6.2,
+   "depth": 20,
+   "found": 1,
+   "warning_sent_after_s": 6.1,
+   "people_at_intensity_5_today": 244000,
+   "warned_before": 201000,
+   "warned_3s_or_more": 134000,
+   "warned_10s_or_more": 59000,
+   "towns": {
+    "Korçë": -0.2,
+    "Pogradec": 1.6,
+    "Ohrid": 7.1
+   }
+  },
+  {
+   "date": "1962-03-18",
+   "place": "Fier, Albania",
+   "lat": 40.72,
+   "lon": 19.56,
+   "magnitude": 6.1,
+   "depth": 26,
+   "found": 1,
+   "warning_sent_after_s": 6.3,
+   "people_at_intensity_5_today": 314000,
+   "warned_before": 281000,
+   "warned_3s_or_more": 159000,
+   "warned_10s_or_more": 45000,
+   "towns": {
+    "Fier": 0.4,
+    "Patos": 0.6,
+    "Lushnjë": 3.7,
+    "Vlorë": 3.9,
+    "Berat": 4.6
+   }
+  },
+  {
+   "date": "1963-07-26",
+   "place": "Skopje, North Macedonia",
+   "lat": 42,
+   "lon": 21.43,
+   "magnitude": 6.1,
+   "depth": 5,
+   "found": 1,
+   "warning_sent_after_s": 2.8,
+   "people_at_intensity_5_today": 1127000,
+   "warned_before": 535000,
+   "warned_3s_or_more": 453000,
+   "warned_10s_or_more": 145000,
+   "towns": {
+    "Skopje": -2.1,
+    "Kumanovo": 4.3,
+    "Vitina": 6.6,
+    "Tetovo": 7,
+    "Veles": 8.4
+   }
+  },
+  {
+   "date": "1967-11-30",
+   "place": "Struga, North Macedonia",
+   "lat": 41.34,
+   "lon": 20.6,
+   "magnitude": 6.7,
+   "depth": 20,
+   "found": 1,
+   "warning_sent_after_s": 6.7,
+   "people_at_intensity_5_today": 1792000,
+   "warned_before": 1730000,
+   "warned_3s_or_more": 1620000,
+   "warned_10s_or_more": 1243000,
+   "towns": {
+    "Ohrid": 2.8,
+    "Pogradec": 7.1,
+    "Elbasan": 8,
+    "Gostivar": 9.3,
+    "Tirana": 11.7,
+    "Bitola": 13.1,
+    "Prilep": 15.4,
+    "Tetovo": 15.7
+   }
+  },
+  {
+   "date": "1979-04-15",
+   "place": "Bar and Ulcinj, Montenegro",
+   "lat": 42,
+   "lon": 19.1,
+   "magnitude": 6.9,
+   "depth": 10,
+   "found": 1,
+   "warning_sent_after_s": 6.9,
+   "people_at_intensity_5_today": 1209000,
+   "warned_before": 1157000,
+   "warned_3s_or_more": 1097000,
+   "warned_10s_or_more": 858000,
+   "towns": {
+    "Shkodër": 2.6,
+    "Podgorica": 7.1,
+    "Durrës": 15.5,
+    "Nikšić": 17.2,
+    "Tirana": 19.3
+   }
+  },
+  {
+   "date": "1980-05-18",
+   "place": "Raška, Serbia",
+   "lat": 43.29,
+   "lon": 20.61,
+   "magnitude": 5.8,
+   "depth": 9,
+   "found": 1,
+   "warning_sent_after_s": 5.5,
+   "people_at_intensity_5_today": 112000,
+   "warned_before": 57000,
+   "warned_3s_or_more": 33000,
+   "warned_10s_or_more": 2000,
+   "towns": {
+    "Novi Pazar": -0.4
+   }
+  },
+  {
+   "date": "1988-01-09",
+   "place": "Kavajë, Albania",
+   "lat": 41.19,
+   "lon": 19.56,
+   "magnitude": 5.9,
+   "depth": 24,
+   "found": 1,
+   "warning_sent_after_s": 6.4,
+   "people_at_intensity_5_today": 379000,
+   "warned_before": 342000,
+   "warned_3s_or_more": 153000,
+   "warned_10s_or_more": 5000,
+   "towns": {
+    "Durrës": 1.1,
+    "Tirana": 3
+   }
+  },
+  {
+   "date": "1994-09-01",
+   "place": "Demir Hisar, North Macedonia",
+   "lat": 41.22,
+   "lon": 21.2,
+   "magnitude": 5.8,
+   "depth": 14,
+   "found": 0.95,
+   "warning_sent_after_s": 6.5,
+   "people_at_intensity_5_today": 146000,
+   "warned_before": 118000,
+   "warned_3s_or_more": 51000,
+   "warned_10s_or_more": 0,
+   "towns": {
+    "Bitola": 0.7
+   }
+  },
+  {
+   "date": "2002-04-24",
+   "place": "Gjilan, Kosovo",
+   "lat": 42.46,
+   "lon": 21.47,
+   "magnitude": 5.7,
+   "depth": 10,
+   "found": 1,
+   "warning_sent_after_s": 4.3,
+   "people_at_intensity_5_today": 322000,
+   "warned_before": 263000,
+   "warned_3s_or_more": 205000,
+   "warned_10s_or_more": 0,
+   "towns": {
+    "Gjilan": -2.2,
+    "Vitina": 0.7
+   }
+  },
+  {
+   "date": "2009-09-06",
+   "place": "Debar, North Macedonia",
+   "lat": 41.52,
+   "lon": 20.53,
+   "magnitude": 5.5,
+   "depth": 3,
+   "found": 0.95,
+   "warning_sent_after_s": 5.4,
+   "people_at_intensity_5_today": 51000,
+   "warned_before": 19000,
+   "warned_3s_or_more": 11000,
+   "warned_10s_or_more": 0,
+   "towns": {}
+  },
+  {
+   "date": "2010-11-03",
+   "place": "Kraljevo, Serbia",
+   "lat": 43.73,
+   "lon": 20.69,
+   "magnitude": 5.5,
+   "depth": 5,
+   "found": 1,
+   "warning_sent_after_s": 3,
+   "people_at_intensity_5_today": 122000,
+   "warned_before": 43000,
+   "warned_3s_or_more": 38000,
+   "warned_10s_or_more": 0,
+   "towns": {
+    "Kraljevo": -2.3
+   }
+  },
+  {
+   "date": "2016-09-11",
+   "place": "Skopje, North Macedonia",
+   "lat": 42,
+   "lon": 21.5,
+   "magnitude": 5.3,
+   "depth": 10,
+   "found": 1,
+   "warning_sent_after_s": 3.7,
+   "people_at_intensity_5_today": 490000,
+   "warned_before": 32000,
+   "warned_3s_or_more": 4000,
+   "warned_10s_or_more": 0,
+   "towns": {
+    "Skopje": -1.1
+   }
+  },
+  {
+   "date": "2019-11-26",
+   "place": "Durrës, Albania",
+   "lat": 41.51,
+   "lon": 19.53,
+   "magnitude": 6.4,
+   "depth": 20,
+   "found": 1,
+   "warning_sent_after_s": 6.2,
+   "people_at_intensity_5_today": 810000,
+   "warned_before": 773000,
+   "warned_3s_or_more": 546000,
+   "warned_10s_or_more": 189000,
+   "towns": {
+    "Durrës": 1.4,
+    "Tirana": 3.7,
+    "Shkodër": 11.2,
+    "Elbasan": 11.6,
+    "Lushnjë": 11.9
+   }
+  }
+ ],
+ "total": {
+  "quakes": 16,
+  "people_at_intensity_5_today": 8488000,
+  "warned_before": 6672000,
+  "warned_3s_or_more": 5195000,
+  "warned_10s_or_more": 2591000
+ }
+}

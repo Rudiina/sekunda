@@ -1,0 +1,582 @@
+{
+ "earthquakes_per_row": 100,
+ "note": "exam set, seeds from 200000, never used for tuning",
+ "methods": {
+  "Sekunda": {
+   "quakes": {
+    "Balkans": {
+     "M5 to 6.5": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 6.1,
+      "seconds_p90": 9.1,
+      "first_place_wrong_by_km": 2.3
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 6.2,
+      "seconds_p90": 8.8,
+      "first_place_wrong_by_km": 2.3
+     }
+    },
+    "Greece": {
+     "M5 to 6.5": {
+      "found": 0.78,
+      "false_before_the_quake": 0,
+      "seconds": 13.5,
+      "seconds_p90": 26.8,
+      "first_place_wrong_by_km": 19.7
+     },
+     "M6.5 to 7.8": {
+      "found": 0.97,
+      "false_before_the_quake": 0,
+      "seconds": 13,
+      "seconds_p90": 27.3,
+      "first_place_wrong_by_km": 37.2
+     }
+    },
+    "West Türkiye": {
+     "M5 to 6.5": {
+      "found": 0.99,
+      "false_before_the_quake": 0,
+      "seconds": 8.7,
+      "seconds_p90": 18.6,
+      "first_place_wrong_by_km": 4.1
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 8,
+      "seconds_p90": 14.5,
+      "first_place_wrong_by_km": 4.3
+     }
+    },
+    "California": {
+     "M5 to 6.5": {
+      "found": 0.89,
+      "false_before_the_quake": 0,
+      "seconds": 10.3,
+      "seconds_p90": 25.9,
+      "first_place_wrong_by_km": 6.1
+     },
+     "M6.5 to 7.8": {
+      "found": 0.98,
+      "false_before_the_quake": 0,
+      "seconds": 10,
+      "seconds_p90": 24.9,
+      "first_place_wrong_by_km": 5.8
+     }
+    },
+    "Utah": {
+     "M5 to 6.5": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 5.2,
+      "seconds_p90": 7.7,
+      "first_place_wrong_by_km": 2.8
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 5.1,
+      "seconds_p90": 7.4,
+      "first_place_wrong_by_km": 2.8
+     }
+    }
+   },
+   "calm": {
+    "days": 7,
+    "phones": 1300,
+    "false_alerts": 0
+   },
+   "pranks": {
+    "crowd_jumping": 0,
+    "thunder": 0,
+    "mass_notification": 0,
+    "explosion": 0,
+    "hacked_20_percent": 0.01
+   }
+  },
+  "Sekunda, version of 22 December": {
+   "quakes": {
+    "Balkans": {
+     "M5 to 6.5": {
+      "found": 0.95,
+      "false_before_the_quake": 0,
+      "seconds": 6,
+      "seconds_p90": 7.7,
+      "first_place_wrong_by_km": 2.1
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 5.9,
+      "seconds_p90": 8.2,
+      "first_place_wrong_by_km": 2.5
+     }
+    },
+    "Greece": {
+     "M5 to 6.5": {
+      "found": 0.71,
+      "false_before_the_quake": 0,
+      "seconds": 11.1,
+      "seconds_p90": 23.8,
+      "first_place_wrong_by_km": 25.1
+     },
+     "M6.5 to 7.8": {
+      "found": 0.93,
+      "false_before_the_quake": 0,
+      "seconds": 11.9,
+      "seconds_p90": 24.7,
+      "first_place_wrong_by_km": 41.5
+     }
+    },
+    "West Türkiye": {
+     "M5 to 6.5": {
+      "found": 0.88,
+      "false_before_the_quake": 0,
+      "seconds": 7.4,
+      "seconds_p90": 12.4,
+      "first_place_wrong_by_km": 5.1
+     },
+     "M6.5 to 7.8": {
+      "found": 0.98,
+      "false_before_the_quake": 0,
+      "seconds": 8,
+      "seconds_p90": 12.7,
+      "first_place_wrong_by_km": 5.9
+     }
+    },
+    "California": {
+     "M5 to 6.5": {
+      "found": 0.69,
+      "false_before_the_quake": 0,
+      "seconds": 8.5,
+      "seconds_p90": 18.3,
+      "first_place_wrong_by_km": 4.1
+     },
+     "M6.5 to 7.8": {
+      "found": 0.96,
+      "false_before_the_quake": 0,
+      "seconds": 9.6,
+      "seconds_p90": 22.8,
+      "first_place_wrong_by_km": 7.8
+     }
+    },
+    "Utah": {
+     "M5 to 6.5": {
+      "found": 0.96,
+      "false_before_the_quake": 0,
+      "seconds": 5,
+      "seconds_p90": 6.6,
+      "first_place_wrong_by_km": 3.3
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 5,
+      "seconds_p90": 7,
+      "first_place_wrong_by_km": 2.9
+     }
+    }
+   },
+   "calm": {
+    "days": 7,
+    "phones": 1300,
+    "false_alerts": 0
+   },
+   "pranks": {
+    "crowd_jumping": 0,
+    "thunder": 0,
+    "mass_notification": 0.015,
+    "explosion": 0,
+    "hacked_20_percent": 0.065
+   }
+  },
+  "MyShake idea (cells)": {
+   "quakes": {
+    "Balkans": {
+     "M5 to 6.5": {
+      "found": 0.9,
+      "false_before_the_quake": 0,
+      "seconds": 7.9,
+      "seconds_p90": 13.3,
+      "first_place_wrong_by_km": 11.3
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 7.6,
+      "seconds_p90": 12.2,
+      "first_place_wrong_by_km": 14.8
+     }
+    },
+    "Greece": {
+     "M5 to 6.5": {
+      "found": 0.5,
+      "false_before_the_quake": 0,
+      "seconds": 17.8,
+      "seconds_p90": 30.3,
+      "first_place_wrong_by_km": 34.2
+     },
+     "M6.5 to 7.8": {
+      "found": 0.83,
+      "false_before_the_quake": 0,
+      "seconds": 15.5,
+      "seconds_p90": 32,
+      "first_place_wrong_by_km": 62.3
+     }
+    },
+    "West Türkiye": {
+     "M5 to 6.5": {
+      "found": 0.88,
+      "false_before_the_quake": 0,
+      "seconds": 9.8,
+      "seconds_p90": 18.2,
+      "first_place_wrong_by_km": 23.5
+     },
+     "M6.5 to 7.8": {
+      "found": 0.99,
+      "false_before_the_quake": 0,
+      "seconds": 9.5,
+      "seconds_p90": 16.6,
+      "first_place_wrong_by_km": 26.3
+     }
+    },
+    "California": {
+     "M5 to 6.5": {
+      "found": 0.68,
+      "false_before_the_quake": 0,
+      "seconds": 11,
+      "seconds_p90": 27.7,
+      "first_place_wrong_by_km": 26.2
+     },
+     "M6.5 to 7.8": {
+      "found": 0.96,
+      "false_before_the_quake": 0,
+      "seconds": 13.1,
+      "seconds_p90": 28.5,
+      "first_place_wrong_by_km": 44
+     }
+    },
+    "Utah": {
+     "M5 to 6.5": {
+      "found": 0.94,
+      "false_before_the_quake": 0,
+      "seconds": 5.9,
+      "seconds_p90": 8.9,
+      "first_place_wrong_by_km": 11.8
+     },
+     "M6.5 to 7.8": {
+      "found": 0.99,
+      "false_before_the_quake": 0,
+      "seconds": 6,
+      "seconds_p90": 10.1,
+      "first_place_wrong_by_km": 14.7
+     }
+    }
+   },
+   "calm": {
+    "days": 7,
+    "phones": 1300,
+    "false_alerts": 0
+   },
+   "pranks": {
+    "crowd_jumping": 0,
+    "thunder": 0.65,
+    "mass_notification": 0.235,
+    "explosion": 0,
+    "hacked_20_percent": 0
+   }
+  },
+  "Earthquake Network idea (rate test)": {
+   "quakes": {
+    "Balkans": {
+     "M5 to 6.5": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 5,
+      "seconds_p90": 7.1,
+      "first_place_wrong_by_km": 11.3
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 5.1,
+      "seconds_p90": 7.1,
+      "first_place_wrong_by_km": 13.6
+     }
+    },
+    "Greece": {
+     "M5 to 6.5": {
+      "found": 0.9,
+      "false_before_the_quake": 0,
+      "seconds": 11.8,
+      "seconds_p90": 29.3,
+      "first_place_wrong_by_km": 52.9
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 11.9,
+      "seconds_p90": 24.7,
+      "first_place_wrong_by_km": 59.9
+     }
+    },
+    "West Türkiye": {
+     "M5 to 6.5": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 7.3,
+      "seconds_p90": 13,
+      "first_place_wrong_by_km": 29
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 7,
+      "seconds_p90": 11.5,
+      "first_place_wrong_by_km": 29
+     }
+    },
+    "California": {
+     "M5 to 6.5": {
+      "found": 0.9,
+      "false_before_the_quake": 0,
+      "seconds": 8.5,
+      "seconds_p90": 25.3,
+      "first_place_wrong_by_km": 31.8
+     },
+     "M6.5 to 7.8": {
+      "found": 0.98,
+      "false_before_the_quake": 0,
+      "seconds": 8.3,
+      "seconds_p90": 21.2,
+      "first_place_wrong_by_km": 36.5
+     }
+    },
+    "Utah": {
+     "M5 to 6.5": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 4.8,
+      "seconds_p90": 6.4,
+      "first_place_wrong_by_km": 8.7
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 4.7,
+      "seconds_p90": 6.2,
+      "first_place_wrong_by_km": 9.6
+     }
+    }
+   },
+   "calm": {
+    "days": 7,
+    "phones": 1300,
+    "false_alerts": 0
+   },
+   "pranks": {
+    "crowd_jumping": 0.61,
+    "thunder": 0.995,
+    "mass_notification": 1,
+    "explosion": 0.86,
+    "hacked_20_percent": 1
+   }
+  },
+  "Ten reports in ten seconds": {
+   "quakes": {
+    "Balkans": {
+     "M5 to 6.5": {
+      "found": 0.99,
+      "false_before_the_quake": 0,
+      "seconds": 6,
+      "seconds_p90": 9.4,
+      "first_place_wrong_by_km": 14
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 6.4,
+      "seconds_p90": 9.4,
+      "first_place_wrong_by_km": 16.3
+     }
+    },
+    "Greece": {
+     "M5 to 6.5": {
+      "found": 0.86,
+      "false_before_the_quake": 0,
+      "seconds": 13.5,
+      "seconds_p90": 30.9,
+      "first_place_wrong_by_km": 63.3
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 12.7,
+      "seconds_p90": 26.3,
+      "first_place_wrong_by_km": 62.8
+     }
+    },
+    "West Türkiye": {
+     "M5 to 6.5": {
+      "found": 0.99,
+      "false_before_the_quake": 0,
+      "seconds": 8,
+      "seconds_p90": 16.6,
+      "first_place_wrong_by_km": 32.8
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 8,
+      "seconds_p90": 14.2,
+      "first_place_wrong_by_km": 33.6
+     }
+    },
+    "California": {
+     "M5 to 6.5": {
+      "found": 0.85,
+      "false_before_the_quake": 0,
+      "seconds": 10,
+      "seconds_p90": 29.7,
+      "first_place_wrong_by_km": 38.9
+     },
+     "M6.5 to 7.8": {
+      "found": 0.98,
+      "false_before_the_quake": 0,
+      "seconds": 10.3,
+      "seconds_p90": 24,
+      "first_place_wrong_by_km": 47.9
+     }
+    },
+    "Utah": {
+     "M5 to 6.5": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 5,
+      "seconds_p90": 7.4,
+      "first_place_wrong_by_km": 9.2
+     },
+     "M6.5 to 7.8": {
+      "found": 1,
+      "false_before_the_quake": 0,
+      "seconds": 5,
+      "seconds_p90": 7.2,
+      "first_place_wrong_by_km": 9.1
+     }
+    }
+   },
+   "calm": {
+    "days": 7,
+    "phones": 1300,
+    "false_alerts": 0
+   },
+   "pranks": {
+    "crowd_jumping": 0.625,
+    "thunder": 0.985,
+    "mass_notification": 1,
+    "explosion": 0.875,
+    "hacked_20_percent": 1
+   }
+  },
+  "PLUM idea (two devices)": {
+   "quakes": {
+    "Balkans": {
+     "M5 to 6.5": {
+      "found": 0.45,
+      "false_before_the_quake": 0.55,
+      "seconds": 4.6,
+      "seconds_p90": 6.9,
+      "first_place_wrong_by_km": 11.2
+     },
+     "M6.5 to 7.8": {
+      "found": 0.39,
+      "false_before_the_quake": 0.61,
+      "seconds": 4.8,
+      "seconds_p90": 6,
+      "first_place_wrong_by_km": 12.1
+     }
+    },
+    "Greece": {
+     "M5 to 6.5": {
+      "found": 0.45,
+      "false_before_the_quake": 0.46,
+      "seconds": 10.6,
+      "seconds_p90": 26.8,
+      "first_place_wrong_by_km": 40
+     },
+     "M6.5 to 7.8": {
+      "found": 0.5,
+      "false_before_the_quake": 0.5,
+      "seconds": 10.4,
+      "seconds_p90": 28.1,
+      "first_place_wrong_by_km": 62.9
+     }
+    },
+    "West Türkiye": {
+     "M5 to 6.5": {
+      "found": 0.21,
+      "false_before_the_quake": 0.79,
+      "seconds": 6.1,
+      "seconds_p90": 12.8,
+      "first_place_wrong_by_km": 23.1
+     },
+     "M6.5 to 7.8": {
+      "found": 0.19,
+      "false_before_the_quake": 0.81,
+      "seconds": 6.2,
+      "seconds_p90": 10,
+      "first_place_wrong_by_km": 38.3
+     }
+    },
+    "California": {
+     "M5 to 6.5": {
+      "found": 0.36,
+      "false_before_the_quake": 0.56,
+      "seconds": 9.3,
+      "seconds_p90": 27.1,
+      "first_place_wrong_by_km": 47.2
+     },
+     "M6.5 to 7.8": {
+      "found": 0.42,
+      "false_before_the_quake": 0.56,
+      "seconds": 10.7,
+      "seconds_p90": 30.5,
+      "first_place_wrong_by_km": 53.8
+     }
+    },
+    "Utah": {
+     "M5 to 6.5": {
+      "found": 0.57,
+      "false_before_the_quake": 0.43,
+      "seconds": 4.6,
+      "seconds_p90": 6.4,
+      "first_place_wrong_by_km": 10.3
+     },
+     "M6.5 to 7.8": {
+      "found": 0.58,
+      "false_before_the_quake": 0.42,
+      "seconds": 4.3,
+      "seconds_p90": 5.6,
+      "first_place_wrong_by_km": 12.9
+     }
+    }
+   },
+   "calm": {
+    "days": 7,
+    "phones": 1300,
+    "false_alerts": 1
+   },
+   "pranks": {
+    "crowd_jumping": 0.975,
+    "thunder": 0,
+    "mass_notification": 1,
+    "explosion": 0.995,
+    "hacked_20_percent": 1
+   }
+  }
+ }
+}

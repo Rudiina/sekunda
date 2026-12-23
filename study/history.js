@@ -1,9 +1,10 @@
-// What if the phone network had existed? The strongest quakes of the central Balkans since 1958, replayed with today's cities.
+// What if the phone network had existed? Sixteen strong quakes of the central Balkans since 1958, replayed with today's cities.
+// Chosen by hand: magnitude 5.3 and up, spread over the region, aftershocks left out. Districts listed twice in the city data are removed.
 //   node study/history.js
 // Dates, magnitudes, depths and nearest towns: earthquaketrack.com listings of the USGS catalogue. Each quake is placed at the town the
 // catalogue names, so positions are only good to roughly 10 to 20 km. Every quake runs 40 times in the harsh world (test/harsh.js explains it).
 import fs from 'node:fs'; import { phones } from '../engine/sim.js'; import { dist } from '../engine/physics.js'; import { world } from '../engine/harsh.js'; import { Associator } from '../engine/associator.js';
-const C = JSON.parse(fs.readFileSync(new URL('../engine/cities.json', import.meta.url))).map(([name, lat, lon, pop, cc]) => ({ name, lat, lon, pop, cc })), qt = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) * p)] : null; };
+const C = JSON.parse(fs.readFileSync(new URL('../engine/cities.json', import.meta.url))).map(([name, lat, lon, pop, cc]) => ({ name, lat, lon, pop, cc })).filter(c => !/^(Čair|Kisela Voda|Centar Župa)$/.test(c.name)), qt = (a, p) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor((s.length - 1) * p)] : null; };
 export const QUAKES = [['1958-04-03', 'Shijak, Albania', 41.35, 19.57, 5.8, 25], ['1959-09-01', 'Lushnjë, Albania', 40.94, 19.70, 6.2, 20], ['1960-03-12', 'Gostivar, North Macedonia', 41.87, 20.90, 5.8, 10], ['1960-05-26', 'Maliq, Albania', 40.71, 20.70, 6.2, 20], ['1962-03-18', 'Fier, Albania', 40.72, 19.56, 6.1, 26],
   ['1963-07-26', 'Skopje, North Macedonia', 42.0, 21.43, 6.1, 5], ['1967-11-30', 'Struga, North Macedonia', 41.34, 20.60, 6.7, 20], ['1979-04-15', 'Bar and Ulcinj, Montenegro', 42.0, 19.1, 6.9, 10], ['1980-05-18', 'Raška, Serbia', 43.29, 20.61, 5.8, 9], ['1988-01-09', 'Kavajë, Albania', 41.19, 19.56, 5.9, 24], ['1994-09-01', 'Demir Hisar, North Macedonia', 41.22, 21.20, 5.8, 14],
   ['2002-04-24', 'Gjilan, Kosovo', 42.46, 21.47, 5.7, 10], ['2009-09-06', 'Debar, North Macedonia', 41.52, 20.53, 5.5, 3], ['2010-11-03', 'Kraljevo, Serbia', 43.73, 20.69, 5.5, 5], ['2016-09-11', 'Skopje, North Macedonia', 42.0, 21.5, 5.3, 10], ['2019-11-26', 'Durrës, Albania', 41.51, 19.53, 6.4, 20]];
