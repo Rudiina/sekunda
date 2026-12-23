@@ -1,12 +1,12 @@
 // The whole world at once. The map is cut into overlapping regions, each with its own quake finder, so
 //   - two earthquakes in different places at the same moment are two events
 //   - a report only costs work in its own region, however many devices exist elsewhere
-//   - a region is ready for the next quake 60 seconds after the last one began, while the first warning stays up for two minutes
+//   - a region is ready for the next quake 40 seconds after the last one began, while the first warning stays up for two minutes
 // A quake near a border is seen by several regions and is merged back into one event.
 import { Associator } from './associator.js'; import { dist, mmi, tS } from './physics.js';
 const SIZE = 8, MARGIN = 1.6;                      // degrees of latitude: regions of about 890 km, each also watching 180 km past its border
 export class Network {
-  constructor(opt = {}) { this.opt = { hold: 60, ...opt }; this.regions = new Map(); this.home = new Map(); this.known = []; this.alertMMI = opt.alertMMI ?? 4; this.offlineAfter = opt.offlineAfter ?? 900; }
+  constructor(opt = {}) { this.opt = { hold: 40, ...opt }; this.regions = new Map(); this.home = new Map(); this.known = []; this.alertMMI = opt.alertMMI ?? 4; this.offlineAfter = opt.offlineAfter ?? 900; }
   tiles(lat, lon) {                               // every region whose area, margin included, holds this place
     const out = []; for (let i = Math.floor((lat - MARGIN) / SIZE); i <= Math.floor((lat + MARGIN) / SIZE); i++) { const c = Math.max(.05, Math.cos((i + .5) * SIZE * Math.PI / 180)), n = Math.max(1, Math.floor(360 * c / SIZE)), w = 360 / n, m = MARGIN / c, seen = new Set(); for (let j = Math.floor((lon + 180 - m) / w); j <= Math.floor((lon + 180 + m) / w); j++) { const k = (j % n + n) % n; if (!seen.has(k)) { seen.add(k); out.push(i + ':' + k); } } } return out; }
   register(id, lat, lon, seen = Infinity) { this.drop(id); const at = this.tiles(lat, lon).map(k => { let r = this.regions.get(k); if (!r) this.regions.set(k, r = new Associator(this.opt)); r.register(id, lat, lon, seen); return r; }); this.home.set(id, at); }
