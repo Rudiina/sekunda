@@ -84,7 +84,9 @@ npm run harsh     # the harsh simulation, about 5 minutes
 | False quakes from people moving | 0 in 31 minutes of real phone data |
 | A resting phone that somebody starts to move | 228 times, noticed 228 times, called an earthquake 0 times |
 
-**Real browser engines** (`node test/browser-phone.mjs`, on every change): Safari's and Chrome's engines play a phone on a table. It joins, is picked up, lies still, feels a recorded earthquake, loses its sensor, is opened again and meets a server that forgot it. Every page is opened in three languages on two phone sizes. This is still not a real phone in a hand.
+**Real browser engines** (`node test/browser-phone.mjs`, on every change): Safari's and Chrome's engines play a phone on a table. It joins, is picked up, lies still, feels a recorded earthquake, loses its sensor, is opened again and meets a server that forgot it. Every page is opened in three languages on two phone sizes. A browser engine is still not a real phone in a hand.
+
+**Four real phones on one table** (26 December 2026, `/live.html` on the free Render server): banged twice, two alerts. In the bang that was measured, all four phones felt it within 0.1 s of each other and the alert went out 0.8 s after the shake began. Every phone also said that the bang did not look like an earthquake, which is right. This is the table rule, not the earthquake rule. We did not test yet whether lifting one phone, walking past or slamming a door stays silent.
 
 **Phones as bad as real ones** (`node test/phones.mjs`): the same 146 recordings with the noise, slow sampling and gaps that MyShake measured on 81,000 phones ([arXiv 2407.03570](https://arxiv.org/pdf/2407.03570)). No false reports before the quake in any row.
 
@@ -139,7 +141,7 @@ Test your own method: `METHOD=./mine.js node bench/run.js`. Practise with `SET=d
 A ten-sensor pilot in Skopje, magnitude 6.1: detected 94% under the city (no warning in the city itself), 86% at 30 km (0.9 s), 49% at 60 km (4.3 s).
 
 ## Known limits
-- No real quake has been detected. The network was tested with simulated phones and sensors only.
+- No real quake has been detected. Four real phones passed the table demo, but the earthquake network was tested with simulated phones and sensors only.
 - The harsh simulation is still a simulation, written by the same project. Real data will bring surprises.
 - Earthquake recordings come from seismometers, scaled up, mostly small quakes. Truck-like rumble fools a single device about 3% of the time.
 - The test station 109C is one station. A wider test needs the full STEAD dataset.
